@@ -120,7 +120,7 @@ gobin="$(go env GOPATH)/bin"
 lint_version="$("$gobin/golangci-lint" version 2>/dev/null || true)"
 if [[ "$lint_version" != *"version ${GOLANGCI_LINT_VERSION#v} "* ]]; then
   step "Installing golangci-lint $GOLANGCI_LINT_VERSION into $gobin"
-  go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$GOLANGCI_LINT_VERSION"
+  scripts/install-golangci-lint.sh "$GOLANGCI_LINT_VERSION" "$gobin"
 fi
 
 if $frontend; then

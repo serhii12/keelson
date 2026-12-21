@@ -61,4 +61,4 @@ Enforcer: depguard in `.golangci.yml` bans the routers, loggers, UUID, JSON, CSR
 - Do not add an indirect dependency to `deps.allow`.
 - Remove the line when you remove the dependency.
 
-Enforcer: `scripts/deps-check.sh` runs in `make check` and in the CI `go` job. It fails when a direct dependency in `go.mod` or the web app's `package.json` has no line, or when a line names a dependency that is no longer used. ADR presence: review only.
+Enforcer: `scripts/deps-check.sh` runs in `make check` and in the CI `go-vet` job. It fails when a direct dependency in `go.mod` or the web app's `package.json` has no line, or when a line names a dependency that is no longer used. ADR presence: review only.
