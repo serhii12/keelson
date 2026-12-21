@@ -14,18 +14,18 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/business/domain/agentbus"
-	"github.com/serhii12/keelson/business/domain/agentbus/runner"
-	"github.com/serhii12/keelson/business/domain/agentbus/stores/agentdb"
-	"github.com/serhii12/keelson/business/domain/memorybus"
-	"github.com/serhii12/keelson/business/domain/memorybus/stores/memorydb"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/sdk/agent"
-	"github.com/serhii12/keelson/business/sdk/dbtest"
-	"github.com/serhii12/keelson/business/sdk/jobs"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/business/types/actor"
-	"github.com/serhii12/keelson/foundation/llm"
+	"example.com/keelson/business/domain/agentbus"
+	"example.com/keelson/business/domain/agentbus/runner"
+	"example.com/keelson/business/domain/agentbus/stores/agentdb"
+	"example.com/keelson/business/domain/memorybus"
+	"example.com/keelson/business/domain/memorybus/stores/memorydb"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/agent"
+	"example.com/keelson/business/sdk/dbtest"
+	"example.com/keelson/business/sdk/jobs"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/types/actor"
+	"example.com/keelson/foundation/llm"
 )
 
 // scripted answers each model call with the function for that call number.

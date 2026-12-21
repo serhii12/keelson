@@ -6,13 +6,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/app/sdk/mid"
-	"github.com/serhii12/keelson/business/domain/auditbus"
-	"github.com/serhii12/keelson/business/domain/sessionbus"
-	"github.com/serhii12/keelson/business/domain/userbus"
-	"github.com/serhii12/keelson/foundation/secret"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/mid"
+	"example.com/keelson/business/domain/auditbus"
+	"example.com/keelson/business/domain/sessionbus"
+	"example.com/keelson/business/domain/userbus"
+	"example.com/keelson/foundation/secret"
+	"example.com/keelson/foundation/web"
 )
 
 // Config holds what the routes need.

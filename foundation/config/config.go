@@ -12,7 +12,7 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/serhii12/keelson/foundation/secret"
+	"example.com/keelson/foundation/secret"
 )
 
 // ErrHelpWanted is returned by Parse when the arguments ask for help.

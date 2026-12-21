@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/action"
 )
 
 type listItems struct {

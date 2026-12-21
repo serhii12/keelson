@@ -12,10 +12,10 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/app/sdk/errs"
-	"github.com/serhii12/keelson/foundation/otel"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/errs"
+	"example.com/keelson/foundation/otel"
+	"example.com/keelson/foundation/web"
 )
 
 // DefaultMaxKeys is how many buckets a Limiter keeps. At about 200 bytes a

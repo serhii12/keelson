@@ -5,17 +5,17 @@ import (
 	"github.com/golangci/plugin-module-register/register"
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/serhii12/keelson/tools/antislop/anyalias"
-	"github.com/serhii12/keelson/tools/antislop/anymap"
-	"github.com/serhii12/keelson/tools/antislop/anyparam"
-	"github.com/serhii12/keelson/tools/antislop/anyresult"
-	"github.com/serhii12/keelson/tools/antislop/anyswitch"
-	"github.com/serhii12/keelson/tools/antislop/anywiden"
-	"github.com/serhii12/keelson/tools/antislop/chainassert"
-	"github.com/serhii12/keelson/tools/antislop/loopcopy"
-	"github.com/serhii12/keelson/tools/antislop/monkeypatch"
-	"github.com/serhii12/keelson/tools/antislop/shapename"
-	"github.com/serhii12/keelson/tools/antislop/widenassert"
+	"example.com/keelson/tools/antislop/anyalias"
+	"example.com/keelson/tools/antislop/anymap"
+	"example.com/keelson/tools/antislop/anyparam"
+	"example.com/keelson/tools/antislop/anyresult"
+	"example.com/keelson/tools/antislop/anyswitch"
+	"example.com/keelson/tools/antislop/anywiden"
+	"example.com/keelson/tools/antislop/chainassert"
+	"example.com/keelson/tools/antislop/loopcopy"
+	"example.com/keelson/tools/antislop/monkeypatch"
+	"example.com/keelson/tools/antislop/shapename"
+	"example.com/keelson/tools/antislop/widenassert"
 )
 
 // Analyzers is every antislop analyzer, in the order the command and the plugin run them.

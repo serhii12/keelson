@@ -7,15 +7,15 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/domain/agentbus"
-	"github.com/serhii12/keelson/business/domain/agentbus/stores/agentdb"
-	"github.com/serhii12/keelson/business/domain/auditbus"
-	"github.com/serhii12/keelson/business/domain/auditbus/stores/auditdb"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/types/feature"
-	"github.com/serhii12/keelson/business/types/scope"
-	"github.com/serhii12/keelson/foundation/otel"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/business/domain/agentbus"
+	"example.com/keelson/business/domain/agentbus/stores/agentdb"
+	"example.com/keelson/business/domain/auditbus"
+	"example.com/keelson/business/domain/auditbus/stores/auditdb"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/types/feature"
+	"example.com/keelson/business/types/scope"
+	"example.com/keelson/foundation/otel"
+	"example.com/keelson/foundation/web"
 )
 
 // Actions returns the agent run and agent memory actions for the registry.

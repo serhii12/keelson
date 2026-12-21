@@ -10,10 +10,10 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/app/sdk/errs"
-	"github.com/serhii12/keelson/foundation/otel"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/errs"
+	"example.com/keelson/foundation/otel"
+	"example.com/keelson/foundation/web"
 )
 
 // Errors turns any error into a problem document. A 5xx always gets the same

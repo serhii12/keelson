@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/serhii12/keelson/tools/antislop/monkeypatch"
+	"example.com/keelson/tools/antislop/monkeypatch"
 )
 
 func TestReportsTestsThatReplacePackageFuncsAndInterfaces(t *testing.T) {

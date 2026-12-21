@@ -2,8 +2,8 @@
 package agents
 
 import (
-	"github.com/serhii12/keelson/business/domain/agentbus/agents/projectsummarizer"
-	"github.com/serhii12/keelson/business/sdk/agent"
+	"example.com/keelson/business/domain/agentbus/agents/projectsummarizer"
+	"example.com/keelson/business/sdk/agent"
 )
 
 // All returns every agent by name.

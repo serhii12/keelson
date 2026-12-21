@@ -11,9 +11,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/business/sdk/dbtest"
-	"github.com/serhii12/keelson/business/sdk/jobs"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/sdk/dbtest"
+	"example.com/keelson/business/sdk/jobs"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 func TestFailedJobsRetryWithJitterOrDieAtOnce(t *testing.T) {

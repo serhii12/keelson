@@ -12,12 +12,12 @@ import (
 
 	"go.opentelemetry.io/otel/attribute"
 
-	"github.com/serhii12/keelson/app/sdk/errs"
-	"github.com/serhii12/keelson/app/sdk/mid"
-	"github.com/serhii12/keelson/business/domain/hookbus"
-	"github.com/serhii12/keelson/foundation/secret"
-	"github.com/serhii12/keelson/foundation/web"
-	"github.com/serhii12/keelson/foundation/webhook"
+	"example.com/keelson/app/sdk/errs"
+	"example.com/keelson/app/sdk/mid"
+	"example.com/keelson/business/domain/hookbus"
+	"example.com/keelson/foundation/secret"
+	"example.com/keelson/foundation/web"
+	"example.com/keelson/foundation/webhook"
 )
 
 const (

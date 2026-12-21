@@ -1,7 +1,7 @@
 package agent
 
 import (
-	"github.com/serhii12/keelson/foundation/llm"
+	"example.com/keelson/foundation/llm"
 )
 
 const compactedResult = `{"status":"SUCCESS","data":"removed to save context; call the tool again if you need it"}`

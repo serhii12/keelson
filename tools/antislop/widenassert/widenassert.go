@@ -10,7 +10,7 @@ import (
 	"golang.org/x/tools/go/ast/edge"
 	"golang.org/x/tools/go/ast/inspector"
 
-	"github.com/serhii12/keelson/tools/antislop/internal/check"
+	"example.com/keelson/tools/antislop/internal/check"
 )
 
 // Analyzer reports a type assertion on a never-reassigned local that was widened to any from a concrete value.

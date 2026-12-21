@@ -4,8 +4,8 @@
 package projectsummarizer
 
 import (
-	"github.com/serhii12/keelson/business/sdk/agent"
-	"github.com/serhii12/keelson/business/types/scope"
+	"example.com/keelson/business/sdk/agent"
+	"example.com/keelson/business/types/scope"
 )
 
 // Name is the agent name that clients send.

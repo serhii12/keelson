@@ -13,8 +13,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/foundation/web"
 )
 
 // Code is an error class with one HTTP status.

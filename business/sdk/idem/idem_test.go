@@ -5,9 +5,9 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/sdk/dbtest"
-	"github.com/serhii12/keelson/business/sdk/idem"
-	"github.com/serhii12/keelson/business/sdk/nonce"
+	"example.com/keelson/business/sdk/dbtest"
+	"example.com/keelson/business/sdk/idem"
+	"example.com/keelson/business/sdk/nonce"
 )
 
 func TestSweepsDeleteOnlyExpiredRowsOfEveryTenant(t *testing.T) {

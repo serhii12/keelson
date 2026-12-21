@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/business/sdk/dbtest"
+	"example.com/keelson/business/sdk/dbtest"
 )
 
 // lookupOf returns an environment that holds only m.

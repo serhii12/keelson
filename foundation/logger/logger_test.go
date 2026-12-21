@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/foundation/logger"
+	"example.com/keelson/foundation/logger"
 )
 
 func TestRedactJSONHidesSecretsAtAnyDepth(t *testing.T) {

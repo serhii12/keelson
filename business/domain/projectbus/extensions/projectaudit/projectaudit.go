@@ -7,12 +7,12 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/domain/auditbus"
-	"github.com/serhii12/keelson/business/domain/projectbus"
-	"github.com/serhii12/keelson/business/sdk/order"
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/business/types/actor"
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/business/domain/auditbus"
+	"example.com/keelson/business/domain/projectbus"
+	"example.com/keelson/business/sdk/order"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/business/types/actor"
+	"example.com/keelson/foundation/otel"
 )
 
 // Extension records an audit event after each successful write.

@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/foundation/otel"
 )
 
 // ErrBlocked is returned when the target address is not a public address.

@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/sdk/order"
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/business/types/name"
+	"example.com/keelson/business/sdk/order"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/business/types/name"
 )
 
 // Errors returned by Business.

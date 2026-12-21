@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/serhii12/keelson/foundation/llm"
-	"github.com/serhii12/keelson/foundation/llm/openaicompat"
-	"github.com/serhii12/keelson/foundation/secret"
+	"example.com/keelson/foundation/llm"
+	"example.com/keelson/foundation/llm/openaicompat"
+	"example.com/keelson/foundation/secret"
 )
 
 func TestChatAssemblesToolCalls(t *testing.T) {

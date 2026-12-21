@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/domain/sessionbus"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/domain/sessionbus"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 // Store implements sessionbus.Storer.

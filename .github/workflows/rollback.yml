@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   rollback:
-    uses: serhii12/slipway/.github/workflows/rollback.yml@<full-sha>
+    uses: <owner>/slipway/.github/workflows/rollback.yml@<full-sha>
     with:
       app: keelson
       app_dir: .

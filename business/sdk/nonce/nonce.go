@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 // ErrUsed means the nonce was used before.

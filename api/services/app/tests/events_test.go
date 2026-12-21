@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/app/sdk/mux"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents/projectsummarizer"
-	"github.com/serhii12/keelson/business/domain/agentbus/runner"
-	"github.com/serhii12/keelson/business/sdk/agent"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/app/sdk/mux"
+	"example.com/keelson/business/domain/agentbus/agents"
+	"example.com/keelson/business/domain/agentbus/agents/projectsummarizer"
+	"example.com/keelson/business/domain/agentbus/runner"
+	"example.com/keelson/business/sdk/agent"
 )
 
 func Test_RunEventsResumeAndStayInTenant(t *testing.T) {

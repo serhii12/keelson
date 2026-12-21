@@ -105,15 +105,15 @@ linters:
           files:
             - "**/foundation/**"
           deny:
-            - pkg: github.com/serhii12/keelson/app
+            - pkg: example.com/keelson/app
               desc: foundation is reusable and must not depend on the app layer
-            - pkg: github.com/serhii12/keelson/business
+            - pkg: example.com/keelson/business
               desc: foundation is reusable and must not depend on the business layer
         business:
           files:
             - "**/business/**"
           deny:
-            - pkg: github.com/serhii12/keelson/app
+            - pkg: example.com/keelson/app
               desc: business must not depend on the app layer
             - pkg: net/http
               desc: business must not know about HTTP; map errors in the app layer
@@ -122,7 +122,7 @@ linters:
             - "**/business/domain/agentbus/agentbus.go"
             - "**/business/domain/agentbus/stores/**"
           deny:
-            - pkg: github.com/serhii12/keelson/foundation/llm
+            - pkg: example.com/keelson/foundation/llm
               desc: the run model has its own message types. Map to llm types in the runner
         app-domain:
           files:
@@ -225,10 +225,10 @@ linters:
           pkg: ^github\.com/jackc/pgx/v5$
           msg: no SQL in the app layer; call a business store
         - pattern: ^sqldb\.Querier\.(Exec|Query|QueryRow)$
-          pkg: ^github\.com/serhii12/keelson/business/sdk/sqldb$
+          pkg: ^example\.com/keelson/business/sdk/sqldb$
           msg: no SQL in the app layer; call a business store
         - pattern: ^sqldb\.InPlatformTx$
-          pkg: ^github\.com/serhii12/keelson/business/sdk/sqldb$
+          pkg: ^example\.com/keelson/business/sdk/sqldb$
           msg: the platform scope sees every tenant's jobs and expired rows; only the job queue and the expiry sweeps open it
 
   exclusions:
@@ -262,4 +262,4 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/serhii12/keelson
+        - example.com/keelson

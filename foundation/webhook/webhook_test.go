@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/serhii12/keelson/foundation/webhook"
+	"example.com/keelson/foundation/webhook"
 )
 
 func TestVerify(t *testing.T) {

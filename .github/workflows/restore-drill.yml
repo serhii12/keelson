@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   drill:
-    uses: serhii12/slipway/.github/workflows/restore-drill.yml@<full-sha>
+    uses: <owner>/slipway/.github/workflows/restore-drill.yml@<full-sha>
     with:
       app: keelson
       host: prod-1

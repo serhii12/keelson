@@ -14,11 +14,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/app/sdk/mux"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/types/scope"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/app/sdk/mux"
+	"example.com/keelson/business/domain/agentbus/agents"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/types/scope"
 )
 
 // writesWithoutAction are write routes that no agent or client tool may run.

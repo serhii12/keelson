@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/foundation/otel"
 )
 
 type httpStatus interface{ HTTPStatus() int }

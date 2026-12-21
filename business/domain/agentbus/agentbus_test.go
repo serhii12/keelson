@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/serhii12/keelson/business/domain/agentbus"
+	"example.com/keelson/business/domain/agentbus"
 )
 
 func TestRunRefusesIllegalMoves(t *testing.T) {

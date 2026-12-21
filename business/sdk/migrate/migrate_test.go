@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/serhii12/keelson/business/sdk/dbtest"
-	"github.com/serhii12/keelson/business/sdk/migrate"
+	"example.com/keelson/business/sdk/dbtest"
+	"example.com/keelson/business/sdk/migrate"
 )
 
 func TestMigrateConcurrentAndIdempotent(t *testing.T) {

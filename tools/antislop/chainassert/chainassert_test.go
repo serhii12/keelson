@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/serhii12/keelson/tools/antislop/chainassert"
+	"example.com/keelson/tools/antislop/chainassert"
 )
 
 func TestReportsChainedAndWidenedInPlaceAssertions(t *testing.T) {

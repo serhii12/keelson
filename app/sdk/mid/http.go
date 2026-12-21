@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/serhii12/keelson/foundation/otel"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/foundation/otel"
+	"example.com/keelson/foundation/web"
 )
 
 // The handlers in this file wrap the whole server outside the router, so they

@@ -13,12 +13,12 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/app/sdk/mux"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents/projectsummarizer"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/webhook"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/mux"
+	"example.com/keelson/business/domain/agentbus/agents/projectsummarizer"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/webhook"
 )
 
 func Test_RateLimits(t *testing.T) {

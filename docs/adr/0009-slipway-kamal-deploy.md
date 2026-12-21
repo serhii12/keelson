@@ -41,7 +41,7 @@ The app deploys with Slipway, pinned by full commit SHA. docs/deploy.md has the 
 
 ## Sources
 
-- Slipway: https://github.com/serhii12/slipway. The link works after the owner pushes Slipway.
+- Slipway: https://github.com/serhii12/slipway.
 - https://kamal-deploy.org/docs/configuration/overview/ (stop_timeout: "10s (Docker default) for proxied roles")
 - https://kamal-deploy.org/docs/configuration/proxy/
 - https://github.com/basecamp/kamal/releases/tag/v2.13.0

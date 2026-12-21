@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/serhii12/keelson/app/sdk/errs"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/errs"
+	"example.com/keelson/foundation/web"
 )
 
 var queryParams = []string{"limit", "cursor", "sort", "q"}

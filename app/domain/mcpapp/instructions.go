@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/serhii12/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/action"
 )
 
 // MaxInstructions is the longest instructions text. Clients cut longer text.

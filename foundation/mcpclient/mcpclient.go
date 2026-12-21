@@ -14,7 +14,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/foundation/web"
 )
 
 // Version is the protocol version the client speaks.

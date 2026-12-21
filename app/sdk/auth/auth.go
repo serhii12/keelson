@@ -19,10 +19,10 @@ import (
 
 	"github.com/coreos/go-oidc/v3/oidc"
 
-	"github.com/serhii12/keelson/business/domain/sessionbus"
-	"github.com/serhii12/keelson/business/domain/userbus"
-	"github.com/serhii12/keelson/business/types/actor"
-	"github.com/serhii12/keelson/business/types/scope"
+	"example.com/keelson/business/domain/sessionbus"
+	"example.com/keelson/business/domain/userbus"
+	"example.com/keelson/business/types/actor"
+	"example.com/keelson/business/types/scope"
 )
 
 // Kind is the credential that authenticated the principal.

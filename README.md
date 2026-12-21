@@ -2,8 +2,8 @@
 
 Keelson builds it. Slipway ships it.
 
-[![ci](https://github.com/serhii12/keelson/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/serhii12/keelson/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/serhii12/keelson/badge)](https://scorecard.dev/viewer/?uri=github.com/serhii12/keelson)
+[![ci](https://github.com/<owner>/keelson/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/<owner>/keelson/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/<owner>/keelson/badge)](https://scorecard.dev/viewer/?uri=github.com/<owner>/keelson)
 
 This repo is the starting point for a multi-tenant web app. It has a Go API with Postgres, an MCP server for agents, and an optional React app in the same binary. Kamal deploys it with Slipway to one server, where it shares that server's Postgres with other apps.
 
@@ -82,16 +82,18 @@ docs/adr/README.md has the reason for each choice.
 
 Do these steps by hand, in this order. Each one names the place where you do it. docs/deploy.md explains the parts. Slipway README.md has the general form of the same steps.
 
-Slipway is the deploy kit at https://github.com/serhii12/slipway. That link and every Slipway link in this repo work only after you push Slipway.
+Slipway is the deploy kit at https://github.com/serhii12/slipway. You can use it as is, or a fork of it.
+
+`<owner>` is a placeholder. In a keelson reference, it is your GitHub user or organization, and `scripts/init.sh` fills it in. In a Slipway reference (`<owner>/slipway`, `ghcr.io/<owner>/slipway-backup`), it is the owner of the Slipway repo you use, and `scripts/pin-slipway.sh --repo` fills it in.
 
 Before you start
 
-1. GitHub: push Slipway to `serhii12/slipway` as a public repo. Run its `backup-image` workflow on `main`. In the package settings of `slipway-backup`, set the visibility to Public.
+1. GitHub: pick the Slipway repo, `serhii12/slipway` or your fork. For a fork, run its `backup-image` workflow on `main`, and in the package settings of `slipway-backup`, set the visibility to Public.
 2. Do Slipway README.md, "Set up the platform once", if you have not done it. It creates the Cloudflare accounts, the Hetzner project, the private infra repo with its OpenTofu state, the server `prod-1` (a cpx22 in hel1 by default) with its shared Postgres `platform-db` and collector `platform-otel`, and the infra identities in Infisical and Tailscale.
 
 Pin and push this repo
 
-3. Your machine: from this repo, run `scripts/pin-slipway.sh <Slipway tag or SHA>` and read the diff. Then run it again with `--write`. It pins the three workflows and the backup image by SHA and digest, and checks the image provenance when `gh` is signed in. CI fails until this is done.
+3. Your machine: from this repo, run `scripts/pin-slipway.sh --repo <owner>/slipway <Slipway tag or SHA>` and read the diff. Then run it again with `--write`. It pins the three workflows and the backup image by SHA and digest, and checks the image provenance when `gh` is signed in. CI fails until this is done.
 4. Your machine: replace each `<...>` value and each `example.com` name. `make deploy-check` checks the result.
 
    | Value | File | Where it comes from |
@@ -102,18 +104,18 @@ Pin and push this repo
    | `<backup-account-id>` | `config/deploy.yml` (`RCLONE_CONFIG_R2_ENDPOINT`) | The account ID of the Cloudflare backup account |
    | `<age-public-key>` | `config/deploy.yml` (`AGE_RECIPIENT`) | Step 8 |
 
-5. GitHub: create the public repo `serhii12/keelson` and push. Then read its IDs:
+5. GitHub: create the public repo `<owner>/keelson` and push. Then read its IDs:
 
    ```sh
-   gh api repos/serhii12/keelson --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
-   gh api repos/serhii12/keelson/actions/oidc/customization/sub
+   gh api repos/<owner>/keelson --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
+   gh api repos/<owner>/keelson/actions/oidc/customization/sub
    ```
 
-   The first command prints `serhii12@<owner id>/keelson@<repo id>`. The OIDC subject of this repo on `main` is `repo:serhii12@<owner id>/keelson@<repo id>:ref:refs/heads/main`. The field `sub_claim_prefix` of the second command must hold the same IDs. If it does not, opt in to the immutable subject, as Slipway README.md, "Find the OIDC subject of a repo", says.
+   The first command prints `<owner>@<owner id>/keelson@<repo id>`. The OIDC subject of this repo on `main` is `repo:<owner>@<owner id>/keelson@<repo id>:ref:refs/heads/main`. The field `sub_claim_prefix` of the second command must hold the same IDs. If it does not, opt in to the immutable subject, as Slipway README.md, "Find the OIDC subject of a repo", says.
 
 Hetzner, Cloudflare and Tailscale, through the infra repo
 
-6. Infra repo: add the app to `apps.auto.tfvars.json` with `"name": "keelson"`, `"hostname": "<app host>"`, `"server": "prod-1"` and `"repo": "serhii12@<owner id>/keelson@<repo id>"`. Merge. The infra workflow creates the DNS record in Cloudflare, the R2 bucket `<prefix>-keelson` with its lock, the Tailscale tag `tag:ci-keelson` and the app's Tailscale identity. Copy the outputs `ts_client_ids` and `ts_audiences` for keelson from the apply log.
+6. Infra repo: add the app to `apps.auto.tfvars.json` with `"name": "keelson"`, `"hostname": "<app host>"`, `"server": "prod-1"` and `"repo": "<owner>@<owner id>/keelson@<repo id>"`. Merge. The infra workflow creates the DNS record in Cloudflare, the R2 bucket `<prefix>-keelson` with its lock, the Tailscale tag `tag:ci-keelson` and the app's Tailscale identity. Copy the outputs `ts_client_ids` and `ts_audiences` for keelson from the apply log.
 7. Cloudflare, backup account: create an R2 API token with Object Read & Write on the bucket `<prefix>-keelson` only. If the zone has no Origin CA certificate yet, create one for the app host in the traffic account.
 
 Keys and secrets
@@ -136,8 +138,8 @@ Keys and secrets
 
     Leave `WEBHOOK_SECRET` and `LLM_API_KEY` out until you turn those features on. Write a rotate-by date in the comment of each secret. docs/deploy.md, "Secrets", lists them.
 12. Infisical: create the project `keelson-drill` with the environment `prod`. At `/`, add `AGE_IDENTITY`: the `AGE-SECRET-KEY-...` line of `keelson-backup.txt`. Then delete `keelson-backup.txt`.
-13. Infisical: create the machine identity `keelson-deploy` with OIDC auth. Set the discovery URL and the issuer to `https://token.actions.githubusercontent.com`, the subject to `repo:serhii12@<owner id>/keelson@<repo id>:ref:refs/heads/main` and the audience to `https://github.com/serhii12`. Add the claim `job_workflow_ref` with the value `serhii12/slipway/.github/workflows/*@*`. Give it the role Viewer on the project `keelson`, and on no other project.
-14. Infisical: create the identity `keelson-drill` in the same way, with the claim `job_workflow_ref` set to `serhii12/slipway/.github/workflows/restore-drill.yml@*`. Give it the role Viewer on the project `keelson-drill` only.
+13. Infisical: create the machine identity `keelson-deploy` with OIDC auth. Set the discovery URL and the issuer to `https://token.actions.githubusercontent.com`, the subject to `repo:<owner>@<owner id>/keelson@<repo id>:ref:refs/heads/main` and the audience to `https://github.com/<owner>`. Add the claim `job_workflow_ref` with the value `<owner>/slipway/.github/workflows/*@*`. Give it the role Viewer on the project `keelson`, and on no other project.
+14. Infisical: create the identity `keelson-drill` in the same way, with the claim `job_workflow_ref` set to `<owner>/slipway/.github/workflows/restore-drill.yml@*`. Give it the role Viewer on the project `keelson-drill` only.
 
     Infisical Free allows 5 machine identities. The platform uses 2 and each app 2.
 

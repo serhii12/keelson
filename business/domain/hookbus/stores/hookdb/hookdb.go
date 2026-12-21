@@ -5,7 +5,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 // Store implements hookbus.Storer.

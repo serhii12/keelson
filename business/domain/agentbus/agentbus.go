@@ -12,8 +12,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/business/types/actor"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/business/types/actor"
 )
 
 // TurnJob is the job kind that runs one turn of a run.

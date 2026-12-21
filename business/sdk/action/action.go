@@ -14,10 +14,10 @@ import (
 	"slices"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/sdk/idem"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/business/types/actor"
-	"github.com/serhii12/keelson/foundation/validate"
+	"example.com/keelson/business/sdk/idem"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/types/actor"
+	"example.com/keelson/foundation/validate"
 )
 
 // Class is the kind of effect an action has. It sets the four tool hints.

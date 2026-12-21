@@ -2,7 +2,7 @@
 
 This app deploys with Slipway: Kamal 2.13.0 on one Hetzner server behind Cloudflare. ADR 0009 has the reasons. Slipway owns the deploy, rollback and drill workflows, the backup image and the OpenTofu modules. This file covers what is special to this app and links the Slipway docs for the rest.
 
-- Slipway: https://github.com/serhii12/slipway. The link works after the owner pushes Slipway.
+- Slipway: https://github.com/serhii12/slipway.
 - The first deploy, step by step: README.md, "First deploy".
 
 Items marked "unverified" have not run on a real server yet.
@@ -14,7 +14,7 @@ A merge to `main` starts the `ci` workflow. When `ci` passes on that push, the `
 1. A human approves and merges the pull request. The `main` ruleset requires the `ci-ok` job.
 2. `ci` passes on the merge commit. `deploy` starts on the `workflow_run` event.
 3. Slipway checks that the commit is in the history of `main`. It reads the live SHA from `https://<app host>/version.json`. It skips the deploy when production already runs a newer commit.
-4. Slipway builds the image once, tagged `ghcr.io/serhii12/keelson:<full sha>`.
+4. Slipway builds the image once, tagged `ghcr.io/<owner>/keelson:<full sha>`.
 5. Slipway runs that image against an empty Postgres 18.7 with `DATABASE_URL` and `PORT` only. The app migrates, `/up` must return 200, and `/version.json` must show the SHA. The `image` job in `ci` runs the same check before the merge.
 6. Slipway pushes the image, writes an SBOM of its digest and signs build provenance and the SBOM as GitHub artifact attestations. Then it verifies the provenance of that digest. A failed check stops the deploy.
 7. Slipway joins the tailnet as `tag:ci-keelson` and reads the secrets of the Infisical project `keelson`. Both use GitHub OIDC. GitHub holds no secret.
@@ -313,7 +313,7 @@ Account layout
 
 No long-lived keys
 - [ ] GitHub holds no secret. It holds only the variables `TS_CLIENT_ID`, `TS_AUDIENCE`, `INFISICAL_IDENTITY_ID`, `INFISICAL_PROJECT`, `INFISICAL_DRILL_IDENTITY_ID` and `INFISICAL_DRILL_PROJECT`.
-- [ ] Tailscale and Infisical trust only the subject `repo:serhii12@<owner id>/keelson@<repo id>:ref:refs/heads/main`, and only from a Slipway workflow (`job_workflow_ref`).
+- [ ] Tailscale and Infisical trust only the subject `repo:<owner>@<owner id>/keelson@<repo id>:ref:refs/heads/main`, and only from a Slipway workflow (`job_workflow_ref`).
 - [ ] The tailnet key for a new server is single-use and expires in 1 h.
 
 Network shape

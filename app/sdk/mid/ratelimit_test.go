@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/serhii12/keelson/app/sdk/mid"
+	"example.com/keelson/app/sdk/mid"
 )
 
 func TestLimiterKeepsAtMostMaxKeys(t *testing.T) {

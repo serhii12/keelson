@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/serhii12/keelson/foundation/config"
-	"github.com/serhii12/keelson/foundation/secret"
+	"example.com/keelson/foundation/config"
+	"example.com/keelson/foundation/secret"
 )
 
 type sample struct {

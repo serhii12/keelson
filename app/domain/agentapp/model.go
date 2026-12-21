@@ -8,10 +8,10 @@ import (
 	"unicode/utf8"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/domain/agentbus"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/sdk/agent"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/business/domain/agentbus"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/agent"
+	"example.com/keelson/foundation/web"
 )
 
 // MaxInput is the longest run input in characters. api/openapi.json must match it.

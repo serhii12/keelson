@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/foundation/web"
 )
 
 func Test_ServerErrorsAreGeneric(t *testing.T) {

@@ -10,8 +10,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/business/domain/memorybus"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/domain/memorybus"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 // Store implements memorybus.Storer.

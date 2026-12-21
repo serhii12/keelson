@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"runtime/debug"
 
-	"github.com/serhii12/keelson/app/sdk/errs"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/errs"
+	"example.com/keelson/foundation/web"
 )
 
 // Panics turns a panic in the handler into a 500 that carries the stack for the log.

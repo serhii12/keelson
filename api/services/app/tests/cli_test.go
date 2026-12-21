@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/api"
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/foundation/mcpclient"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/api"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/foundation/mcpclient"
+	"example.com/keelson/foundation/web"
 )
 
 func Test_MCPDryRunRunsNothing(t *testing.T) {

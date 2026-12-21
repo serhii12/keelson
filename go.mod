@@ -1,4 +1,4 @@
-module github.com/serhii12/keelson
+module example.com/keelson
 
 go 1.27.0
 

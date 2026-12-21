@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/serhii12/keelson/tools/antislop/anymap"
+	"example.com/keelson/tools/antislop/anymap"
 )
 
 func TestReportsMapsWithAnyValues(t *testing.T) {

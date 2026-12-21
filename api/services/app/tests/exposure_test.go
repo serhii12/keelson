@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
+	"example.com/keelson/app/sdk/apitest"
 )
 
 func Test_Health(t *testing.T) {

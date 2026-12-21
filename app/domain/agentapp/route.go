@@ -3,12 +3,12 @@ package agentapp
 import (
 	"net/http"
 
-	"github.com/serhii12/keelson/app/sdk/actionhttp"
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/app/sdk/mid"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/actionhttp"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/mid"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/web"
 )
 
 // Config holds what the routes need. Agents lists the agent names that runs

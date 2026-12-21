@@ -5,9 +5,9 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/domain/projectbus"
-	"github.com/serhii12/keelson/business/domain/projectbus/stores/projectdb"
-	"github.com/serhii12/keelson/business/sdk/dbtest"
+	"example.com/keelson/business/domain/projectbus"
+	"example.com/keelson/business/domain/projectbus/stores/projectdb"
+	"example.com/keelson/business/sdk/dbtest"
 )
 
 type recorder struct {

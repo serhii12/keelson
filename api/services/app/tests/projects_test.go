@@ -8,9 +8,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 type project struct {

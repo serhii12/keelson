@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/foundation/otel"
 )
 
 // Encoder is a response body that can encode itself.

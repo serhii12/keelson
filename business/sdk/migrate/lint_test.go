@@ -8,8 +8,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/business/sdk/dbtest"
-	"github.com/serhii12/keelson/business/sdk/migrate"
+	"example.com/keelson/business/sdk/dbtest"
+	"example.com/keelson/business/sdk/migrate"
 )
 
 // Old and new containers overlap during a deploy, so old code must keep

@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/serhii12/keelson/tools/antislop/loopcopy"
+	"example.com/keelson/tools/antislop/loopcopy"
 )
 
 func TestReportsAccumulatorCopiedEveryIteration(t *testing.T) {

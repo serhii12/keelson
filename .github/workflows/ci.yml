@@ -346,17 +346,23 @@ jobs:
       - name: Every Slipway pin names one commit
         id: slipway
         run: |
-          mapfile -t shas < <(sed -nE 's#^[[:space:]]*uses:[[:space:]]*serhii12/slipway/\.github/workflows/[a-z-]+\.yml@([^[:space:]]+).*#\1#p' .github/workflows/*.yml | sort -u)
-          backup="$(sed -nE 's#^[[:space:]]*image:[[:space:]]*ghcr\.io/serhii12/slipway-backup:([^[:space:]]+).*#\1#p' config/deploy.yml)"
-          if [ "${#shas[@]}" -ne 1 ] || ! [[ "${shas[0]}" =~ ^[0-9a-f]{40}$ && "$backup" =~ ^${shas[0]}@sha256:[0-9a-f]{64}$ ]]; then
-            echo "::error::The Slipway workflows and the backup image must pin one full commit SHA, and the image its digest too. Run scripts/pin-slipway.sh --write <tag or SHA>."
+          # Each pin is "<slipway repo> <ref>". The template ships <owner> and
+          # <full-sha> placeholders, which fail here until pin-slipway.sh fills them.
+          mapfile -t pins < <(sed -nE 's#^[[:space:]]*uses:[[:space:]]*([^/[:space:]]+/slipway)/\.github/workflows/[a-z-]+\.yml@([^[:space:]]+).*#\1 \2#p' .github/workflows/*.yml | sort -u)
+          repo="${pins[0]%% *}"
+          sha="${pins[0]#* }"
+          owner="${repo%%/*}"
+          backup="$(sed -nE 's#^[[:space:]]*image:[[:space:]]*ghcr\.io/([^/[:space:]]+)/slipway-backup:([^[:space:]]+).*#\1 \2#p' config/deploy.yml)"
+          if [ "${#pins[@]}" -ne 1 ] || ! [[ "$owner" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ && "$sha" =~ ^[0-9a-f]{40}$ && "$backup" =~ ^${owner,,}\ ${sha}@sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The Slipway workflows and the backup image must pin one Slipway repo and one full commit SHA, and the image its digest too. Run scripts/pin-slipway.sh --repo <owner>/slipway --write <tag or SHA>."
             exit 1
           fi
-          echo "sha=${shas[0]}" >>"$GITHUB_OUTPUT"
+          echo "repo=$repo" >>"$GITHUB_OUTPUT"
+          echo "sha=$sha" >>"$GITHUB_OUTPUT"
       - name: Check out the Kamal lockfile of that Slipway commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: serhii12/slipway
+          repository: ${{ steps.slipway.outputs.repo }}
           ref: ${{ steps.slipway.outputs.sha }}
           path: .slipway
           sparse-checkout: kamal

@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/business/types/actor"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/business/types/actor"
 )
 
 // Event is one audit record. TenantID and UserID are zero when unknown.
