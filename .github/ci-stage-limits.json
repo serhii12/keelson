@@ -1,0 +1,10 @@
+{
+  "_why": "Seconds per stage in one CI job. ci-ok fails when a job goes over. Medians on 2026-12-21 were about half of each limit. Lower a limit when the stage gets faster; never raise one to pass a run.",
+  "queue": 60,
+  "setup": 120,
+  "lint": 120,
+  "typecheck": 60,
+  "build": 120,
+  "check": 180,
+  "tests": 180
+}

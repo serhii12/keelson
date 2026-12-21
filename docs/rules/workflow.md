@@ -34,6 +34,7 @@ Enforcer: CI runs every step of `make check`. CI also runs the steps that need a
 - Do not make a failing check pass with a retry, a skip or a longer timeout.
 - Do not add `t.Skip`, a retry loop in a test, `continue-on-error`, or a larger `timeout-minutes` to `.github/workflows/ci.yml`.
 - When a test is slow or flaky, find the cause and fix it. Report it if you cannot fix it.
+- Each stage of each CI job has a time limit in `.github/ci-stage-limits.json`: queue, setup, lint, typecheck, build, tests and `make check`. `ci-ok` fails when a job goes over. Lower a limit when a stage gets faster. Never raise one to pass a run.
 - On a pull request, `go-test` runs only the packages that `scripts/affected-go-packages.sh` selects, when the repo variable `CI_SELECT_TESTS` is `true`. The selector fails closed: a file outside every Go package runs the whole suite. Set the variable only with a merge queue on `main`, because the queue (`merge_group`) and every push to `main` run the whole suite.
 
 Enforcer: forbidigo in `.golangci.yml` bans `t.Skip`, `t.Skipf` and `t.SkipNow`. The one exception is `dbtest.New` on a machine without `TEST_DATABASE_URL`; in CI it fails instead. CI settings: review only.

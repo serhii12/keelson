@@ -525,7 +525,17 @@ jobs:
       - gitleaks
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the stage times of this run's jobs
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ci-stage-limits.sh
+            .github/ci-stage-limits.json
+          sparse-checkout-cone-mode: false
       - env:
           NEEDS: ${{ toJSON(needs) }}
           IS_TEMPLATE: ${{ github.event.repository.is_template == true }}
@@ -540,3 +550,14 @@ jobs:
             echo "$bad"
             exit 1
           fi
+      # Each stage of each job has a time limit. Over the limit fails the gate,
+      # so a slow stage is fixed instead of slowly getting worse.
+      - name: Stage time limits
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
+            --jq '{jobs: .jobs}' | jq -s '{jobs: (map(.jobs) | add)}' > "$RUNNER_TEMP/jobs.json"
+          scripts/ci-stage-limits.sh "$RUNNER_TEMP/jobs.json" | column -t -s $'\t'
