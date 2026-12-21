@@ -2,8 +2,7 @@
 
 Keelson builds it. Slipway ships it.
 
-[![ci](https://github.com/<owner>/keelson/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/<owner>/keelson/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/<owner>/keelson/badge)](https://scorecard.dev/viewer/?uri=github.com/<owner>/keelson)
+[![ci](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 
 This repo is the starting point for a multi-tenant web app. It has a Go API with Postgres, an MCP server for agents, and an optional React app in the same binary. Kamal deploys it with Slipway to one server, where it shares that server's Postgres with other apps.
 
@@ -33,7 +32,7 @@ export APP_TOKEN="$(bin/app token)"   # dev only: alice signs in at the fake IdP
 bin/app call list_projects --json '{"limit":5}'
 ```
 
-To start your own service from this template, run `scripts/init.sh <owner>/<name>` in place of `make setup`. It rewrites the module path, the image names and the Kamal service, then runs `make setup` and `make check`. Add `--dry-run` to see the changes first.
+To start your own service, click **Use this template** on GitHub and create a public repo. Clone it, then run `scripts/init.sh <owner>/<name>` in place of `make setup`. It rewrites the module path, the image names and the Kamal service, then runs `make setup` and `make check`. Add `--dry-run` to see the changes first.
 
 The defaults in `api/services/app/config.go` work on a laptop. Copy `.env.example` to `.env` only to change one. make, `scripts/setup.sh` and `bin/app` all read `.env`. To use another Postgres, database name or port, set `DATABASE_URL` and `MIGRATE_DATABASE_URL` there: `make setup` creates that database and its roles on the server that the URLs name. To move the app off port 3000, set `PORT`. Sign-in, the fake IdP and the MCP resource follow it. Run `make check` to run every CI step that needs no browser, Docker or Kamal. docs/rules/workflow.md lists the CI jobs it leaves out.
 
@@ -104,7 +103,7 @@ Pin and push this repo
    | `<backup-account-id>` | `config/deploy.yml` (`RCLONE_CONFIG_R2_ENDPOINT`) | The account ID of the Cloudflare backup account |
    | `<age-public-key>` | `config/deploy.yml` (`AGE_RECIPIENT`) | Step 8 |
 
-5. GitHub: create the public repo `<owner>/keelson` and push. Then read its IDs:
+5. GitHub: push to your repo, the public one that **Use this template** created. Then read its IDs:
 
    ```sh
    gh api repos/<owner>/keelson --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
