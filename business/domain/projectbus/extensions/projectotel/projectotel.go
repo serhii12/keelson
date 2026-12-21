@@ -6,10 +6,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/domain/projectbus"
-	"github.com/serhii12/keelson/business/sdk/order"
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/business/domain/projectbus"
+	"example.com/keelson/business/sdk/order"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/foundation/otel"
 )
 
 // Extension adds a span around each projectbus call.

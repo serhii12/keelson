@@ -18,8 +18,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/serhii12/keelson/business/sdk/migrate"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/sdk/migrate"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 var roles = sqldb.RolesOf(sqldb.DevDatabase)

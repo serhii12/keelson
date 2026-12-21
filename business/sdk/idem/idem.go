@@ -14,7 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 // Errors returned by Begin.

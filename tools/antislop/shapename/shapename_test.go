@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/serhii12/keelson/tools/antislop/shapename"
+	"example.com/keelson/tools/antislop/shapename"
 )
 
 func TestReportsNamesThatDescribeStructure(t *testing.T) {

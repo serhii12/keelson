@@ -11,7 +11,7 @@ import (
 
 	"github.com/coreos/go-oidc/v3/oidc"
 
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/foundation/otel"
 )
 
 const (

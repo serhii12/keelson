@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/app/sdk/auth"
 )
 
 func Test_CORS(t *testing.T) {

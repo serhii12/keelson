@@ -11,9 +11,9 @@ import (
 
 	"go.opentelemetry.io/otel/attribute"
 
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/otel"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/otel"
+	"example.com/keelson/foundation/web"
 )
 
 // State is the readiness of the process.

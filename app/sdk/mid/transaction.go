@@ -8,10 +8,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/app/sdk/errs"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/errs"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/web"
 )
 
 type txKey struct{}

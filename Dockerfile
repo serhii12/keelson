@@ -6,7 +6,7 @@ WORKDIR /src
 # Node 25 and later no longer bundle corepack.
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN --mount=type=cache,target=/root/.npm npm install -g corepack@0.37.0 && corepack enable
-COPY api/frontends/web/package.json api/frontends/web/pnpm-lock.yaml api/frontends/web/pnpm-workspace.yaml api/frontends/web/
+COPY api/frontends/web/package.json api/frontends/web/pnpm-lock.yaml api/frontends/web/pnpm-workspace.yaml api/frontends/web/.pnpmfile.cjs api/frontends/web/
 RUN --mount=type=cache,target=/pnpm/store \
     pnpm --dir api/frontends/web install --frozen-lockfile --store-dir /pnpm/store
 COPY api/frontends/web/ api/frontends/web/
@@ -36,7 +36,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # static-debian12 is no longer updated; the distroless README lists only debian13 tags.
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 AS runtime
 ARG GIT_SHA=dev
-LABEL org.opencontainers.image.source="https://github.com/serhii12/keelson" \
+LABEL org.opencontainers.image.source="https://github.com/<owner>/keelson" \
       org.opencontainers.image.revision="${GIT_SHA}"
 ENV PORT=3000 GIT_SHA=${GIT_SHA}
 COPY --from=build --link /out/app /app

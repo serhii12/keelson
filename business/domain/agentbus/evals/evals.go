@@ -19,10 +19,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/serhii12/keelson/business/domain/agentbus"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/sdk/agent"
-	"github.com/serhii12/keelson/foundation/llm"
+	"example.com/keelson/business/domain/agentbus"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/agent"
+	"example.com/keelson/foundation/llm"
 )
 
 // Kind separates cases that show what the agent can do from cases that

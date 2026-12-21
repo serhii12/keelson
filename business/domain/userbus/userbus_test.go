@@ -4,9 +4,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/serhii12/keelson/business/domain/userbus"
-	"github.com/serhii12/keelson/business/domain/userbus/stores/userdb"
-	"github.com/serhii12/keelson/business/sdk/dbtest"
+	"example.com/keelson/business/domain/userbus"
+	"example.com/keelson/business/domain/userbus/stores/userdb"
+	"example.com/keelson/business/sdk/dbtest"
 )
 
 func TestConcurrentFirstSignInsMakeOneUser(t *testing.T) {

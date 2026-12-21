@@ -7,11 +7,11 @@ import (
 	"unicode/utf8"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/domain/projectbus"
-	"github.com/serhii12/keelson/business/sdk/order"
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/business/types/name"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/business/domain/projectbus"
+	"example.com/keelson/business/sdk/order"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/business/types/name"
+	"example.com/keelson/foundation/web"
 )
 
 // MaxDescription is the longest description in characters. api/openapi.json must match it.

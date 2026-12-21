@@ -10,10 +10,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/serhii12/keelson/business/domain/auditbus"
-	"github.com/serhii12/keelson/business/domain/auditbus/stores/auditdb"
-	"github.com/serhii12/keelson/business/domain/userbus"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/domain/auditbus"
+	"example.com/keelson/business/domain/auditbus/stores/auditdb"
+	"example.com/keelson/business/domain/userbus"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 // Store implements userbus.Storer.

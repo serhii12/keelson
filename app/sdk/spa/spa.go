@@ -7,8 +7,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/serhii12/keelson/foundation/otel"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/foundation/otel"
+	"example.com/keelson/foundation/web"
 )
 
 // The build emits static CSS and module scripts, so no 'unsafe-inline' is needed.

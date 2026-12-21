@@ -10,10 +10,10 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/business/domain/webhookbus"
-	"github.com/serhii12/keelson/business/sdk/jobs"
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/domain/webhookbus"
+	"example.com/keelson/business/sdk/jobs"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 // Store implements webhookbus.Storer.

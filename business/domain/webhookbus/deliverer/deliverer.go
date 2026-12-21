@@ -13,15 +13,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.opentelemetry.io/otel/attribute"
 
-	"github.com/serhii12/keelson/business/domain/auditbus"
-	"github.com/serhii12/keelson/business/domain/auditbus/stores/auditdb"
-	"github.com/serhii12/keelson/business/domain/webhookbus"
-	"github.com/serhii12/keelson/business/domain/webhookbus/stores/webhookdb"
-	"github.com/serhii12/keelson/business/sdk/jobs"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/business/types/actor"
-	"github.com/serhii12/keelson/foundation/otel"
-	"github.com/serhii12/keelson/foundation/secret"
+	"example.com/keelson/business/domain/auditbus"
+	"example.com/keelson/business/domain/auditbus/stores/auditdb"
+	"example.com/keelson/business/domain/webhookbus"
+	"example.com/keelson/business/domain/webhookbus/stores/webhookdb"
+	"example.com/keelson/business/sdk/jobs"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/types/actor"
+	"example.com/keelson/foundation/otel"
+	"example.com/keelson/foundation/secret"
 )
 
 // ClientID names the deliverer in audit rows.

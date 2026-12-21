@@ -4,7 +4,7 @@ package main
 import (
 	"golang.org/x/tools/go/analysis/multichecker"
 
-	"github.com/serhii12/keelson/tools/antislop/plugin"
+	"example.com/keelson/tools/antislop/plugin"
 )
 
 func main() {

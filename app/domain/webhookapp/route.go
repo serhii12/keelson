@@ -6,13 +6,13 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/serhii12/keelson/app/sdk/actionhttp"
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/app/sdk/errs"
-	"github.com/serhii12/keelson/app/sdk/mid"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/secret"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/actionhttp"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/errs"
+	"example.com/keelson/app/sdk/mid"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/secret"
+	"example.com/keelson/foundation/web"
 )
 
 // Config holds what the routes need.

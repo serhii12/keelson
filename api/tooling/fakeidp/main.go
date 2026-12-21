@@ -21,9 +21,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/serhii12/keelson/foundation/config"
-	"github.com/serhii12/keelson/foundation/fakeidp"
-	"github.com/serhii12/keelson/foundation/logger"
+	"example.com/keelson/foundation/config"
+	"example.com/keelson/foundation/fakeidp"
+	"example.com/keelson/foundation/logger"
 )
 
 func main() {

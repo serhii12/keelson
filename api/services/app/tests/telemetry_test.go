@@ -9,8 +9,8 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/foundation/web"
 )
 
 func Test_RootSpanCarriesTenant(t *testing.T) {

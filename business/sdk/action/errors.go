@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/serhii12/keelson/foundation/validate"
+	"example.com/keelson/foundation/validate"
 )
 
 // Code is a stable snake_case error code that clients and models can branch on.

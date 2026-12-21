@@ -20,8 +20,8 @@ import (
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	fotel "github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/business/sdk/sqldb"
+	fotel "example.com/keelson/foundation/otel"
 )
 
 // Job is a claimed job.

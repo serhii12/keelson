@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/foundation/secret"
+	"example.com/keelson/foundation/secret"
 )
 
 func TestSecretNeverPrints(t *testing.T) {

@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/serhii12/keelson/foundation/llm"
-	"github.com/serhii12/keelson/foundation/secret"
+	"example.com/keelson/foundation/llm"
+	"example.com/keelson/foundation/secret"
 )
 
 // DefaultBaseURL is the Anthropic API.

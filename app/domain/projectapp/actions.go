@@ -8,17 +8,17 @@ import (
 
 	"go.opentelemetry.io/otel/attribute"
 
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/business/domain/auditbus"
-	"github.com/serhii12/keelson/business/domain/auditbus/stores/auditdb"
-	"github.com/serhii12/keelson/business/domain/projectbus"
-	"github.com/serhii12/keelson/business/domain/projectbus/extensions/projectaudit"
-	"github.com/serhii12/keelson/business/domain/projectbus/extensions/projectotel"
-	"github.com/serhii12/keelson/business/domain/projectbus/stores/projectdb"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/sdk/jobs"
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/business/domain/auditbus"
+	"example.com/keelson/business/domain/auditbus/stores/auditdb"
+	"example.com/keelson/business/domain/projectbus"
+	"example.com/keelson/business/domain/projectbus/extensions/projectaudit"
+	"example.com/keelson/business/domain/projectbus/extensions/projectotel"
+	"example.com/keelson/business/domain/projectbus/stores/projectdb"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/jobs"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/foundation/otel"
 )
 
 // CreatedJob is the job kind enqueued with every new project.

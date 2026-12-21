@@ -13,9 +13,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/foundation/llm"
-	"github.com/serhii12/keelson/foundation/validate"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/foundation/llm"
+	"example.com/keelson/foundation/validate"
 )
 
 // Model is the port to a chat model. The adapters in foundation/llm satisfy it.

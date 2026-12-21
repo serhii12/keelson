@@ -16,7 +16,7 @@ permissions:
 jobs:
   deploy:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
-    uses: serhii12/slipway/.github/workflows/deploy.yml@<full-sha>
+    uses: <owner>/slipway/.github/workflows/deploy.yml@<full-sha>
     with:
       app: keelson
       app_dir: .

@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/serhii12/keelson/tools/antislop/internal/check"
+	"example.com/keelson/tools/antislop/internal/check"
 )
 
 // Analyzer reports type aliases and defined types whose type is any or interface{}.

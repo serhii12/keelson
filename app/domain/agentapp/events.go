@@ -10,13 +10,13 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/app/sdk/errs"
-	"github.com/serhii12/keelson/business/domain/agentbus"
-	"github.com/serhii12/keelson/business/domain/agentbus/stores/agentdb"
-	"github.com/serhii12/keelson/business/sdk/agent"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/logger"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/errs"
+	"example.com/keelson/business/domain/agentbus"
+	"example.com/keelson/business/domain/agentbus/stores/agentdb"
+	"example.com/keelson/business/sdk/agent"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/logger"
+	"example.com/keelson/foundation/web"
 )
 
 // Stream timing. A stream ends after streamFor; the browser reconnects

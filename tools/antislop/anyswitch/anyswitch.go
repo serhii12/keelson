@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/serhii12/keelson/tools/antislop/internal/check"
+	"example.com/keelson/tools/antislop/internal/check"
 )
 
 // Analyzer reports runtime type narrowing of a parameter typed as any.

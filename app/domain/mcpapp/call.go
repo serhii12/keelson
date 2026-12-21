@@ -18,12 +18,12 @@ import (
 
 	"go.opentelemetry.io/otel/attribute"
 
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/app/sdk/mid"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/sdk/nonce"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/mid"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/nonce"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/otel"
 )
 
 // maxResultTokens is the hard cap on one tool result. The data goes out

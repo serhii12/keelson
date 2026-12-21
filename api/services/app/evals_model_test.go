@@ -5,8 +5,8 @@ package main
 import (
 	"testing"
 
-	"github.com/serhii12/keelson/business/domain/agentbus/evals"
-	"github.com/serhii12/keelson/foundation/config"
+	"example.com/keelson/business/domain/agentbus/evals"
+	"example.com/keelson/foundation/config"
 )
 
 // TestEvalAnswersPassTheModelGrader asks the model from the LLM_* settings

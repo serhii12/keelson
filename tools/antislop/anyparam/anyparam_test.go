@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/serhii12/keelson/tools/antislop/anyparam"
+	"example.com/keelson/tools/antislop/anyparam"
 )
 
 func TestReportsAnyParametersAndAllowWithoutReason(t *testing.T) {

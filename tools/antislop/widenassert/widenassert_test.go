@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/serhii12/keelson/tools/antislop/widenassert"
+	"example.com/keelson/tools/antislop/widenassert"
 )
 
 func TestReportsLocalsWidenedThenAssertedBack(t *testing.T) {

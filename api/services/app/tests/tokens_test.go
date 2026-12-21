@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/foundation/fakeidp"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/foundation/fakeidp"
 )
 
 func Test_BearerTokenVerification(t *testing.T) {

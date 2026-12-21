@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/serhii12/keelson/tools/antislop/internal/check"
+	"example.com/keelson/tools/antislop/internal/check"
 )
 
 // Analyzer reports assignments in _test.go files to package-level func or interface variables declared outside tests.

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/foundation/web"
 )
 
 // Deadline bounds the handler with d, so a slow query or call gives up

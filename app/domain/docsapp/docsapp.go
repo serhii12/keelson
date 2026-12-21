@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/foundation/web"
 )
 
 // Paths of the documents.

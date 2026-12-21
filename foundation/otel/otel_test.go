@@ -5,7 +5,7 @@ import (
 
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/foundation/otel"
 )
 
 func TestHealthChecksAreNotExported(t *testing.T) {

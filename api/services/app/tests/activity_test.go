@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents/projectsummarizer"
-	"github.com/serhii12/keelson/business/domain/userbus"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/business/domain/agentbus/agents/projectsummarizer"
+	"example.com/keelson/business/domain/userbus"
 )
 
 type activityPage struct {

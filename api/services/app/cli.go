@@ -11,8 +11,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/serhii12/keelson/foundation/config"
-	"github.com/serhii12/keelson/foundation/mcpclient"
+	"example.com/keelson/foundation/config"
+	"example.com/keelson/foundation/mcpclient"
 )
 
 // Exit codes. Scripts and agents branch on them.

@@ -13,16 +13,16 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/app/sdk/mux"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents/projectsummarizer"
-	"github.com/serhii12/keelson/business/domain/userbus"
-	"github.com/serhii12/keelson/business/domain/webhookbus"
-	"github.com/serhii12/keelson/business/domain/webhookbus/deliverer"
-	"github.com/serhii12/keelson/business/sdk/jobs"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/fakeidp"
-	"github.com/serhii12/keelson/foundation/webhook"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/app/sdk/mux"
+	"example.com/keelson/business/domain/agentbus/agents/projectsummarizer"
+	"example.com/keelson/business/domain/userbus"
+	"example.com/keelson/business/domain/webhookbus"
+	"example.com/keelson/business/domain/webhookbus/deliverer"
+	"example.com/keelson/business/sdk/jobs"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/fakeidp"
+	"example.com/keelson/foundation/webhook"
 )
 
 type createdHook struct {

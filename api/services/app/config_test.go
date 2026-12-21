@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/serhii12/keelson/foundation/config"
+	"example.com/keelson/foundation/config"
 )
 
 func productionEnv() map[string]string {

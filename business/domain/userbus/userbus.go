@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/domain/auditbus"
-	"github.com/serhii12/keelson/business/types/actor"
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/business/domain/auditbus"
+	"example.com/keelson/business/types/actor"
+	"example.com/keelson/foundation/otel"
 )
 
 // Errors returned by Business.

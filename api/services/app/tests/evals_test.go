@@ -10,18 +10,18 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/app/sdk/mux"
-	"github.com/serhii12/keelson/business/domain/agentbus"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents/projectsummarizer"
-	"github.com/serhii12/keelson/business/domain/agentbus/evals"
-	"github.com/serhii12/keelson/business/domain/agentbus/runner"
-	"github.com/serhii12/keelson/business/domain/agentbus/stores/agentdb"
-	"github.com/serhii12/keelson/business/sdk/agent"
-	"github.com/serhii12/keelson/business/sdk/jobs"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/llm"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/app/sdk/mux"
+	"example.com/keelson/business/domain/agentbus"
+	"example.com/keelson/business/domain/agentbus/agents"
+	"example.com/keelson/business/domain/agentbus/agents/projectsummarizer"
+	"example.com/keelson/business/domain/agentbus/evals"
+	"example.com/keelson/business/domain/agentbus/runner"
+	"example.com/keelson/business/domain/agentbus/stores/agentdb"
+	"example.com/keelson/business/sdk/agent"
+	"example.com/keelson/business/sdk/jobs"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/llm"
 )
 
 func Test_Evals(t *testing.T) {

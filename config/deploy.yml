@@ -1,7 +1,7 @@
 # Kamal config for keelson on a Slipway server. README.md "First deploy"
 # lists every <...> value and where it comes from.
 service: keelson
-image: serhii12/keelson
+image: <owner>/keelson
 
 servers:
   web:
@@ -27,7 +27,7 @@ ssh:
 
 registry:
   server: ghcr.io
-  username: serhii12
+  username: <owner>
   password: [KAMAL_REGISTRY_PASSWORD]
 
 # CI builds and pushes the image. Kamal still needs the target arch.
@@ -86,7 +86,7 @@ env:
 accessories:
   backup:
     # scripts/pin-slipway.sh writes the SHA and digest.
-    image: ghcr.io/serhii12/slipway-backup:<sha>
+    image: ghcr.io/<owner>/slipway-backup:<sha>
     # The server that runs platform-db. The pre-deploy hook migrates there too.
     host: prod-1
     env:

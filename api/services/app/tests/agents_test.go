@@ -10,10 +10,10 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents/projectsummarizer"
-	"github.com/serhii12/keelson/business/domain/userbus"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/business/domain/agentbus/agents/projectsummarizer"
+	"example.com/keelson/business/domain/userbus"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 func Test_AgentRunsAreTenantScoped(t *testing.T) {

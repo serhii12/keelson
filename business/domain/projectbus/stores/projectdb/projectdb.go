@@ -12,11 +12,11 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/serhii12/keelson/business/domain/projectbus"
-	"github.com/serhii12/keelson/business/sdk/order"
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/business/types/name"
+	"example.com/keelson/business/domain/projectbus"
+	"example.com/keelson/business/sdk/order"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/types/name"
 )
 
 // Store implements projectbus.Storer.

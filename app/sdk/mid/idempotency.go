@@ -8,10 +8,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/serhii12/keelson/app/sdk/auth"
-	"github.com/serhii12/keelson/app/sdk/errs"
-	"github.com/serhii12/keelson/business/sdk/idem"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/app/sdk/auth"
+	"example.com/keelson/app/sdk/errs"
+	"example.com/keelson/business/sdk/idem"
+	"example.com/keelson/foundation/web"
 )
 
 // IdempotencyHeader is the request header that carries the key.

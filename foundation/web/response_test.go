@@ -9,7 +9,7 @@ import (
 
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/foundation/web"
 )
 
 type broken struct{}

@@ -4,9 +4,9 @@ import (
 	"encoding/json/v2"
 	"time"
 
-	"github.com/serhii12/keelson/business/domain/webhookbus"
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/foundation/web"
+	"example.com/keelson/business/domain/webhookbus"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/foundation/web"
 )
 
 // Subscription is the wire type. The secret never appears here.

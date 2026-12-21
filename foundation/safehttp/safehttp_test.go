@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/serhii12/keelson/foundation/safehttp"
+	"example.com/keelson/foundation/safehttp"
 )
 
 func TestAllowed(t *testing.T) {

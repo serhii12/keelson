@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/serhii12/keelson/foundation/validate"
+	"example.com/keelson/foundation/validate"
 )
 
 // ErrUnsupportedMediaType is returned by Decode when the body is not JSON.

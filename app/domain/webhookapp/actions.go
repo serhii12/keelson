@@ -5,14 +5,14 @@ import (
 	"errors"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/domain/auditbus"
-	"github.com/serhii12/keelson/business/domain/auditbus/stores/auditdb"
-	"github.com/serhii12/keelson/business/domain/webhookbus"
-	"github.com/serhii12/keelson/business/domain/webhookbus/stores/webhookdb"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/types/scope"
-	"github.com/serhii12/keelson/foundation/otel"
-	"github.com/serhii12/keelson/foundation/secret"
+	"example.com/keelson/business/domain/auditbus"
+	"example.com/keelson/business/domain/auditbus/stores/auditdb"
+	"example.com/keelson/business/domain/webhookbus"
+	"example.com/keelson/business/domain/webhookbus/stores/webhookdb"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/types/scope"
+	"example.com/keelson/foundation/otel"
+	"example.com/keelson/foundation/secret"
 )
 
 type actions struct {

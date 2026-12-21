@@ -15,8 +15,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/serhii12/keelson/business/sdk/page"
-	"github.com/serhii12/keelson/foundation/secret"
+	"example.com/keelson/business/sdk/page"
+	"example.com/keelson/foundation/secret"
 )
 
 // DeliverJob is the job kind that sends one event to one subscription.

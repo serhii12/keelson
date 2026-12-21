@@ -5,10 +5,10 @@ import (
 	"encoding/json/jsontext"
 	"testing"
 
-	"github.com/serhii12/keelson/business/domain/agentbus"
-	"github.com/serhii12/keelson/business/domain/agentbus/evals"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/sdk/agent"
+	"example.com/keelson/business/domain/agentbus"
+	"example.com/keelson/business/domain/agentbus/evals"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/agent"
 )
 
 type thing struct {

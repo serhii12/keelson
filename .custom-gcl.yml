@@ -5,6 +5,6 @@ version: v2.16.0
 name: golangci-lint-antislop
 destination: ./bin
 plugins:
-  - module: github.com/serhii12/keelson/tools/antislop
-    import: github.com/serhii12/keelson/tools/antislop/plugin
+  - module: example.com/keelson/tools/antislop
+    import: example.com/keelson/tools/antislop/plugin
     path: ./tools/antislop

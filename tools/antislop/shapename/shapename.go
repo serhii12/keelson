@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/serhii12/keelson/tools/antislop/internal/check"
+	"example.com/keelson/tools/antislop/internal/check"
 )
 
 // Analyzer reports "shape" in names, Map, Slice, Array and Ptr suffixes that repeat a variable's type, and IFoo, FooStruct, FooInterface and FooImpl type names.

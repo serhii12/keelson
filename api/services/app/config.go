@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/serhii12/keelson/app/sdk/mid"
-	"github.com/serhii12/keelson/app/sdk/mux"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/secret"
+	"example.com/keelson/app/sdk/mid"
+	"example.com/keelson/app/sdk/mux"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/secret"
 )
 
 // Config is every setting, read from the environment. Run the binary with

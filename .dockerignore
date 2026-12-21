@@ -9,6 +9,7 @@
 !api/frontends/web/package.json
 !api/frontends/web/pnpm-lock.yaml
 !api/frontends/web/pnpm-workspace.yaml
+!api/frontends/web/.pnpmfile.cjs
 !api/frontends/web/index.html
 !api/frontends/web/vite.config.ts
 !api/frontends/web/tsconfig.json

@@ -14,13 +14,13 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/serhii12/keelson/app/sdk/apitest"
-	"github.com/serhii12/keelson/app/sdk/mux"
-	"github.com/serhii12/keelson/business/domain/agentbus/agents/projectsummarizer"
-	"github.com/serhii12/keelson/business/domain/userbus"
-	"github.com/serhii12/keelson/business/sdk/action"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/business/types/feature"
+	"example.com/keelson/app/sdk/apitest"
+	"example.com/keelson/app/sdk/mux"
+	"example.com/keelson/business/domain/agentbus/agents/projectsummarizer"
+	"example.com/keelson/business/domain/userbus"
+	"example.com/keelson/business/sdk/action"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/types/feature"
 )
 
 // mcpWorld is one app with seed data and the callers the filter modes use.

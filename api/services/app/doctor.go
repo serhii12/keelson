@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/serhii12/keelson/business/sdk/migrate"
-	"github.com/serhii12/keelson/business/sdk/sqldb"
+	"example.com/keelson/business/sdk/migrate"
+	"example.com/keelson/business/sdk/sqldb"
 )
 
 // Check statuses. Only fail makes doctor exit with exitNotReady.

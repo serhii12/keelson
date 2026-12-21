@@ -14,8 +14,8 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/serhii12/keelson/business/sdk/sqldb"
-	"github.com/serhii12/keelson/foundation/otel"
+	"example.com/keelson/business/sdk/sqldb"
+	"example.com/keelson/foundation/otel"
 )
 
 // ObserveConfig configures Observe. Health lists the paths that a proxy

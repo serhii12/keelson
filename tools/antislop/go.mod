@@ -1,4 +1,4 @@
-module github.com/serhii12/keelson/tools/antislop
+module example.com/keelson/tools/antislop
 
 go 1.27.0
 
