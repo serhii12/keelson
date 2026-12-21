@@ -1,0 +1,120 @@
+# Kamal config for keelson on a Slipway server. README.md "First deploy"
+# lists every <...> value and where it comes from.
+service: keelson
+image: <owner>/keelson
+
+servers:
+  web:
+    hosts:
+      - prod-1                # tailnet MagicDNS name of the server
+    # Kamal's default for proxied roles is Docker's 10 s, which kills the
+    # app's 3 s drain delay plus 20 s shutdown halfway.
+    stop_timeout: 30
+    options:
+      memory: 512m
+      cpus: 1
+      # The binary writes nothing but /tmp. A process that gets code
+      # execution cannot change the image, gain a capability or run setuid.
+      read-only: true
+      tmpfs: /tmp:rw,noexec,nosuid,size=64m
+      cap-drop: ALL
+      security-opt: no-new-privileges:true
+
+# Tailscale SSH: the tailnet identity is the login, so there is no SSH key.
+# CI joins as tag:ci-keelson, which may log in here as deploy and nowhere else.
+ssh:
+  user: deploy
+
+registry:
+  server: ghcr.io
+  username: <owner>
+  password: [KAMAL_REGISTRY_PASSWORD]
+
+# CI builds and pushes the image. Kamal still needs the target arch.
+builder:
+  arch: amd64
+
+proxy:
+  host: app.example.com
+  app_port: 3000
+  # The visitor IP arrives in CF-Connecting-IP.
+  forward_headers: true
+  # An Origin CA certificate works on any number of servers, and Cloudflare
+  # Full (strict) accepts it.
+  ssl:
+    certificate_pem: CLOUDFLARE_ORIGIN_CERT
+    private_key_pem: CLOUDFLARE_ORIGIN_KEY
+  healthcheck:
+    path: /up
+    interval: 1
+    timeout: 5
+
+# .kamal/hooks/pre-deploy migrates before the new container starts, and /up
+# turns 200 only after the schema check and a database answer, so readiness
+# can take longer than the 30 s default.
+deploy_timeout: 120
+drain_timeout: 30
+
+env:
+  clear:
+    APP_ENV: production
+    PORT: 3000
+    PUBLIC_ORIGIN: https://app.example.com
+    OIDC_ISSUER: https://idp.example.com
+    CLIENT_IP_HEADER: CF-Connecting-IP
+    # The server's shared collector, platform-otel on the kamal network.
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://platform-otel:4318
+    OTEL_SERVICE_NAME: keelson
+    # openai or anthropic turns on agent runs. See docs/adr/0013-agent-runner.md.
+    LLM_PROVIDER: none
+    # 90% of the container memory limit, so the GC works harder before the OOM killer acts.
+    GOMEMLIMIT: 460MiB
+  secret:
+    # keelson_app on the server's shared Postgres, platform-db, with
+    # sslmode=require. It may only read and write rows. Migrations run as
+    # keelson_owner in .kamal/hooks/pre-deploy, so the owner URL never
+    # reaches this container.
+    - DATABASE_URL
+    - OIDC_CLIENT_SECRET
+    - WEBHOOK_SECRET
+    - APP_KEY
+    - LLM_API_KEY
+
+# The database itself is in the server's platform service. Slipway's
+# scripts/app-database.sh makes it. kamal deploy does not boot or update
+# accessories. README.md "First deploy" boots this one once.
+accessories:
+  backup:
+    # scripts/pin-slipway.sh writes the SHA and digest.
+    image: ghcr.io/<owner>/slipway-backup:<sha>
+    # The server that runs platform-db. The pre-deploy hook migrates there too.
+    host: prod-1
+    env:
+      clear:
+        APP: keelson
+        # This app's own bucket. Its R2 token can reach no other.
+        R2_BUCKET: <bucket-prefix>-keelson
+        # This app's own age key. The private half is in the keelson-drill Infisical project.
+        AGE_RECIPIENT: <age-public-key>
+        # business/sdk/migrate records each migration by its integer id. The
+        # receipt, the drill and the rollback guard read the newest one here.
+        MIGRATIONS_SCHEMA: public
+        MIGRATIONS_TABLE: schema_migrations
+        MIGRATIONS_COLUMN: id
+        RCLONE_CONFIG_R2_TYPE: s3
+        RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+        RCLONE_CONFIG_R2_ENDPOINT: https://<backup-account-id>.r2.cloudflarestorage.com
+        RCLONE_CONFIG_R2_REGION: auto
+        RCLONE_CONFIG_R2_ACL: private
+        RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+      secret:
+        # keelson_backup: SELECT only, on this app's database only.
+        - DATABASE_URL:BACKUP_DATABASE_URL
+        - RCLONE_CONFIG_R2_ACCESS_KEY_ID
+        - RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
+        - HC_PING_URL
+        - HC_DRILL_URL
+    options:
+      # supercronic, psql, pg_dump, age and rclone. Slipway docs/design.md,
+      # "How many apps fit on one server", has the measured peaks.
+      memory: 128m

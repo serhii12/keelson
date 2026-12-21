@@ -1,0 +1,53 @@
+{
+  "name": "@keelson/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "check": "vp check && pnpm typecheck && vp test run && pnpm react-doctor",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test": "vp test run",
+    "gen:api": "openapi-typescript ../../../api/openapi.json -o src/client/api/schema.d.ts",
+    "routes": "tsr generate",
+    "react-doctor": "react-doctor --blocking error --yes --no-supply-chain",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@stylexjs/stylex": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "openapi-fetch": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/core": "catalog:",
+    "@playwright/test": "catalog:",
+    "@rolldown/plugin-babel": "catalog:",
+    "@stylexjs/unplugin": "catalog:",
+    "@tanstack/router-cli": "catalog:",
+    "@tanstack/router-plugin": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
+    "openapi-typescript": "catalog:",
+    "react-doctor": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.15.1",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=26.15.1"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

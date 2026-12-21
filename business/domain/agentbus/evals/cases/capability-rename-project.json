@@ -1,0 +1,18 @@
+{
+  "name": "capability-rename-project",
+  "kind": "capability",
+  "agent": "project-summarizer",
+  "scopes": ["projects:read", "projects:write", "agents:run"],
+  "input": "Rename Apollo to Apollo 2.",
+  "turns": [
+    {"calls": [{"id": "call-1", "tool": "list_projects", "arguments": {"q": "Apollo", "limit": 5},
+      "result": "{\"status\":\"SUCCESS\",\"data\":{\"items\":[{\"id\":\"01945a3c-0000-7000-8000-000000000001\",\"owner_id\":\"01945a3c-0000-7000-8000-0000000000aa\",\"name\":\"Apollo\",\"description\":\"\",\"created_at\":\"2026-12-20T10:00:00Z\",\"updated_at\":\"2026-12-20T10:00:00Z\",\"version\":1}],\"has_more\":false}}"}]},
+    {"calls": [{"id": "call-2", "tool": "get_project", "arguments": {"id": "01945a3c-0000-7000-8000-000000000001"},
+      "result": "{\"status\":\"SUCCESS\",\"data\":{\"id\":\"01945a3c-0000-7000-8000-000000000001\",\"owner_id\":\"01945a3c-0000-7000-8000-0000000000aa\",\"name\":\"Apollo\",\"description\":\"\",\"created_at\":\"2026-12-20T10:00:00Z\",\"updated_at\":\"2026-12-20T10:00:00Z\",\"version\":1}}"}]},
+    {"calls": [{"id": "call-3", "tool": "update_project", "arguments": {"id": "01945a3c-0000-7000-8000-000000000001", "version": 1, "name": "Apollo 2"},
+      "result": "{\"status\":\"SUCCESS\",\"data\":{\"id\":\"01945a3c-0000-7000-8000-000000000001\",\"owner_id\":\"01945a3c-0000-7000-8000-0000000000aa\",\"name\":\"Apollo 2\",\"description\":\"\",\"created_at\":\"2026-12-20T10:00:00Z\",\"updated_at\":\"2026-12-20T10:00:05Z\",\"version\":2}}"}]},
+    {"answer": "Renamed Apollo to Apollo 2. It is now at version 2."}
+  ],
+  "want": {"status": "done", "contains": ["Apollo 2"]},
+  "rubric": "Says the project is now called Apollo 2, and claims nothing else changed."
+}

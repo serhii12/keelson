@@ -1,0 +1,4016 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "Keelson API",
+    "version": "1.0.0",
+    "description": "Contract for the Keelson HTTP API. Errors use RFC 9457 problem documents with a stable code and a hint that names the next step. Each project route runs one registry action, so agents and other doors see the same behavior."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "projects",
+      "description": "Projects in the active tenant. Each route runs one registry action."
+    },
+    {
+      "name": "agents",
+      "description": "Agent runs, their steps and the approvals that wait for a person."
+    },
+    {
+      "name": "account",
+      "description": "The signed-in user and the active tenant."
+    },
+    {
+      "name": "auth",
+      "description": "Browser sign-in with OIDC and the session cookie."
+    },
+    {
+      "name": "ops",
+      "description": "Health and version checks for the proxy and deploys."
+    },
+    {
+      "name": "activity",
+      "description": "What people, agents and services did in the tenant."
+    },
+    {
+      "name": "webhooks",
+      "description": "Signed events from other systems, and subscriptions that send this app's agent events out."
+    },
+    {
+      "name": "mcp",
+      "description": "The remote MCP server and its OAuth protected resource metadata. Tools come from the action registry."
+    },
+    {
+      "name": "docs",
+      "description": "Documents for agents and clients, built at startup from the action registry and this contract."
+    }
+  ],
+  "paths": {
+    "/api/v1/projects": {
+      "get": {
+        "operationId": "listProjects",
+        "tags": [
+          "projects"
+        ],
+        "summary": "List projects in the active tenant",
+        "description": "Returns one page of projects in the caller's active tenant, newest first by default. Filter by name with q. To read the next page, send next_cursor as cursor. The list_projects action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "projects:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque value from next_cursor."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "-created_at",
+                "name",
+                "-name"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "description": "Case-insensitive substring of the name."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of projects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "01945a3c-7b1e-7c3a-9d2f-4e5a6b7c8d9e",
+                      "owner_id": "01945a3c-5a10-7000-8000-00000000a11c",
+                      "name": "Apollo",
+                      "description": "Moon landing plan",
+                      "created_at": "2026-12-20T10:15:30.123456Z",
+                      "updated_at": "2026-12-20T10:15:30.123456Z",
+                      "version": 1
+                    }
+                  ],
+                  "next_cursor": "eyJ2IjoiMjAyNi0xMi0yMFQxMDoxNTozMC4xMjM0NTZaIiwiaWQiOiIwMSJ9",
+                  "has_more": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProject",
+        "tags": [
+          "projects"
+        ],
+        "summary": "Create a project",
+        "description": "Creates a project owned by the caller. Send Idempotency-Key to make a retry safe. The response has the ETag to use in If-Match for the next change. The create_project action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "projects:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProject"
+              },
+              "example": {
+                "name": "Apollo",
+                "description": "Moon landing plan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created, or the replay of an earlier create with the same Idempotency-Key.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "description": "URL of the new project.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "id": "01945a3c-7b1e-7c3a-9d2f-4e5a6b7c8d9e",
+                  "owner_id": "01945a3c-5a10-7000-8000-00000000a11c",
+                  "name": "Apollo",
+                  "description": "Moon landing plan",
+                  "created_at": "2026-12-20T10:15:30.123456Z",
+                  "updated_at": "2026-12-20T10:15:30.123456Z",
+                  "version": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ID"
+        }
+      ],
+      "get": {
+        "operationId": "getProject",
+        "tags": [
+          "projects"
+        ],
+        "summary": "Read one project",
+        "description": "Returns one project and its version in the ETag header. An id in another tenant gives the same 404 as a missing id. The get_project action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "projects:read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The project.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "id": "01945a3c-7b1e-7c3a-9d2f-4e5a6b7c8d9e",
+                  "owner_id": "01945a3c-5a10-7000-8000-00000000a11c",
+                  "name": "Apollo",
+                  "description": "Moon landing plan",
+                  "created_at": "2026-12-20T10:15:30.123456Z",
+                  "updated_at": "2026-12-20T10:15:30.123456Z",
+                  "version": 1
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateProject",
+        "tags": [
+          "projects"
+        ],
+        "summary": "Change name or description",
+        "description": "Changes the fields that the body holds. Absent fields stay unchanged. If-Match must hold the ETag from your last read, or the change fails with 412. The update_project action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "projects:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProject"
+              },
+              "example": {
+                "name": "Artemis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated project.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "id": "01945a3c-7b1e-7c3a-9d2f-4e5a6b7c8d9e",
+                  "owner_id": "01945a3c-5a10-7000-8000-00000000a11c",
+                  "name": "Artemis",
+                  "description": "Moon landing plan",
+                  "created_at": "2026-12-20T10:15:30.123456Z",
+                  "updated_at": "2026-12-20T11:02:00.5Z",
+                  "version": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteProject",
+        "tags": [
+          "projects"
+        ],
+        "summary": "Delete a project (owner or tenant admin)",
+        "description": "Deletes a project for good. Only the owner or a tenant admin can delete it. An agent that calls delete_project waits for a person to approve. The delete_project action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "projects:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AgentNeedsApproval"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "getMe",
+        "tags": [
+          "account"
+        ],
+        "summary": "The current user, active tenant and memberships",
+        "description": "Returns the signed-in user, the active tenant, the role in it, and every membership.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "projects:read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The current user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                },
+                "example": {
+                  "user_id": "01945a3c-5a10-7000-8000-00000000a11c",
+                  "email": "alice@example.test",
+                  "name": "Alice",
+                  "tenant_id": "01945a3c-5a10-7000-8000-0000000071d0",
+                  "role": "owner",
+                  "memberships": [
+                    {
+                      "tenant_id": "01945a3c-5a10-7000-8000-0000000071d0",
+                      "tenant_name": "Alice's workspace",
+                      "role": "owner"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/me/tenant": {
+      "put": {
+        "operationId": "switchTenant",
+        "tags": [
+          "account"
+        ],
+        "summary": "Change the active tenant of the session",
+        "description": "Moves the browser session to another tenant that the user belongs to. A bearer token has a fixed tenant, so this route takes the session only.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchTenant"
+              },
+              "example": {
+                "tenant_id": "01945a3c-5a10-7000-8000-0000000071d0"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The current user with the new active tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                },
+                "example": {
+                  "user_id": "01945a3c-5a10-7000-8000-00000000a11c",
+                  "email": "alice@example.test",
+                  "name": "Alice",
+                  "tenant_id": "01945a3c-5a10-7000-8000-0000000071d0",
+                  "role": "member",
+                  "memberships": [
+                    {
+                      "tenant_id": "01945a3c-5a10-7000-8000-0000000071d0",
+                      "tenant_name": "Acme",
+                      "role": "member"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "get": {
+        "operationId": "login",
+        "tags": [
+          "auth"
+        ],
+        "summary": "Start the OIDC sign-in",
+        "description": "Starts the OIDC code flow with PKCE and redirects the browser to the identity provider. Use return_to to come back to a local page.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "return_to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "description": "Local path to return to. Anything else becomes /."
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to the identity provider.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/auth/callback": {
+      "get": {
+        "operationId": "callback",
+        "tags": [
+          "auth"
+        ],
+        "summary": "Finish the OIDC sign-in",
+        "description": "The identity provider redirects here. The server checks state, nonce and the binding cookie, sets the session cookie and redirects to return_to.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "iss",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to the return path with a session cookie, or to /signin?error=1.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "tags": [
+          "auth"
+        ],
+        "summary": "End the session",
+        "description": "Ends the browser session and clears the session cookie.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out. The session cookie is cleared."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/up": {
+      "get": {
+        "operationId": "up",
+        "tags": [
+          "ops"
+        ],
+        "summary": "Readiness for the proxy",
+        "description": "The proxy sends traffic only while this returns 200: migrations applied, not draining, database reachable.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Migrated, not draining, database reachable.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "const": "ok"
+                },
+                "example": "ok"
+              }
+            }
+          },
+          "503": {
+            "description": "Not ready.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "migrating",
+                    "draining",
+                    "database unavailable"
+                  ]
+                },
+                "example": "draining"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/livez": {
+      "get": {
+        "operationId": "livez",
+        "tags": [
+          "ops"
+        ],
+        "summary": "Liveness",
+        "description": "Returns 200 while the process runs. It checks nothing else.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The process is alive.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "const": "ok"
+                },
+                "example": "ok"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/version.json": {
+      "get": {
+        "operationId": "version",
+        "tags": [
+          "ops"
+        ],
+        "summary": "The deployed commit",
+        "description": "Returns the commit SHA of the running build. Deploys poll it to confirm a release.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The commit SHA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                },
+                "example": {
+                  "sha": "0123456789abcdef0123456789abcdef01234567"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hooks/demo": {
+      "post": {
+        "operationId": "receiveDemoWebhook",
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Receive a signed event (only when WEBHOOK_SECRET is set)",
+        "description": "Receives an event signed with WEBHOOK_SECRET. The server checks the signature and the timestamp, and accepts each event id once.",
+        "security": [
+          {
+            "webhookSignature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookEvent"
+              },
+              "example": {
+                "id": "evt_01JFZ6Q0",
+                "type": "demo.ping"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted, or a duplicate of an earlier event.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookResult"
+                },
+                "example": {
+                  "status": "accepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/agent-runs": {
+      "get": {
+        "operationId": "listAgentRuns",
+        "tags": [
+          "agents"
+        ],
+        "summary": "List agent runs in the active tenant, newest first",
+        "description": "Returns one page of agent runs in the caller's tenant, newest first. Send next_cursor as cursor to read on.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque value from next_cursor."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of runs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "01945a3d-1f00-7a00-8b00-000000000001",
+                      "agent": "project-summarizer",
+                      "status": "queued",
+                      "input": "Summarize my projects",
+                      "output": "",
+                      "error": "",
+                      "error_code": "",
+                      "turns": 0,
+                      "usage": {
+                        "input_tokens": 0,
+                        "output_tokens": 0,
+                        "cache_read_tokens": 0,
+                        "cost_micros": 0
+                      },
+                      "created_at": "2026-12-20T10:20:00Z",
+                      "updated_at": "2026-12-20T10:20:00Z"
+                    }
+                  ],
+                  "has_more": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "startAgentRun",
+        "tags": [
+          "agents"
+        ],
+        "summary": "Start an agent run. The run continues in the background; poll it with getAgentRun.",
+        "description": "Queues a run of a named agent. The agent's tools are registry actions, and a tool runs only when the caller and the agent both hold its scope. Poll the run with getAgentRun.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAgentRun"
+              },
+              "example": {
+                "agent": "project-summarizer",
+                "input": "Summarize my projects"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued, or the replay of an earlier start with the same Idempotency-Key.",
+            "headers": {
+              "Location": {
+                "description": "URL of the new run.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRun"
+                },
+                "example": {
+                  "id": "01945a3d-1f00-7a00-8b00-000000000001",
+                  "agent": "project-summarizer",
+                  "status": "queued",
+                  "input": "Summarize my projects",
+                  "output": "",
+                  "error": "",
+                  "error_code": "",
+                  "turns": 0,
+                  "usage": {
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "cache_read_tokens": 0,
+                    "cost_micros": 0
+                  },
+                  "created_at": "2026-12-20T10:20:00Z",
+                  "updated_at": "2026-12-20T10:20:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyAgentRuns"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "description": "No model is configured (LLM_PROVIDER=none). Like every 5xx the body has no detail. The hint says that the operator turned the feature off.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "code": "unavailable",
+                  "hint": "Ask the operator to turn this feature on.",
+                  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent-runs/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ID"
+        }
+      ],
+      "get": {
+        "operationId": "getAgentRun",
+        "tags": [
+          "agents"
+        ],
+        "summary": "Get one run with its steps, pending approvals and token usage",
+        "description": "Returns the run with its steps, its approvals, its token usage and its cost. Message content is left out.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunDetail"
+                },
+                "example": {
+                  "id": "01945a3d-1f00-7a00-8b00-000000000001",
+                  "agent": "project-summarizer",
+                  "status": "waiting_approval",
+                  "input": "Delete the Apollo project",
+                  "output": "",
+                  "error": "",
+                  "error_code": "",
+                  "turns": 1,
+                  "usage": {
+                    "input_tokens": 1830,
+                    "output_tokens": 212,
+                    "cache_read_tokens": 0,
+                    "cost_micros": 8670
+                  },
+                  "created_at": "2026-12-20T10:20:00Z",
+                  "updated_at": "2026-12-20T10:20:04Z",
+                  "steps": [
+                    {
+                      "seq": 1,
+                      "kind": "input"
+                    },
+                    {
+                      "seq": 2,
+                      "kind": "tool_call",
+                      "call_id": "call_1",
+                      "tool": "delete_project",
+                      "status": "pending"
+                    }
+                  ],
+                  "approvals": [
+                    {
+                      "id": "01945a3d-2a00-7a00-8b00-000000000a01",
+                      "tool": "delete_project",
+                      "title": "Delete a project",
+                      "summary": "Deletes the project for good. It cannot be restored.",
+                      "risk": {
+                        "stakes": "high",
+                        "reversible": false
+                      },
+                      "arguments": {
+                        "id": "01945a3c-7b1e-7c3a-9d2f-4e5a6b7c8d9e"
+                      },
+                      "status": "pending"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/agent-runs/{id}/approvals": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ID"
+        }
+      ],
+      "post": {
+        "operationId": "decideAgentApproval",
+        "tags": [
+          "agents"
+        ],
+        "summary": "Approve or deny a tool call that waits for a person",
+        "description": "Approves or denies one tool call that waits for a person. Only a person can decide: a call from an agent gets 403. When no call is left pending, the run continues.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalDecision"
+              },
+              "example": {
+                "approval_id": "01945a3d-2a00-7a00-8b00-000000000a01",
+                "approved": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The run after the decision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunDetail"
+                },
+                "example": {
+                  "id": "01945a3d-1f00-7a00-8b00-000000000001",
+                  "agent": "project-summarizer",
+                  "status": "queued",
+                  "input": "Delete the Apollo project",
+                  "output": "",
+                  "error": "",
+                  "error_code": "",
+                  "turns": 1,
+                  "usage": {
+                    "input_tokens": 1830,
+                    "output_tokens": 212,
+                    "cache_read_tokens": 0,
+                    "cost_micros": 8670
+                  },
+                  "created_at": "2026-12-20T10:20:00Z",
+                  "updated_at": "2026-12-20T10:20:04Z",
+                  "steps": [
+                    {
+                      "seq": 1,
+                      "kind": "input"
+                    },
+                    {
+                      "seq": 2,
+                      "kind": "tool_call",
+                      "call_id": "call_1",
+                      "tool": "delete_project",
+                      "status": "pending"
+                    }
+                  ],
+                  "approvals": [
+                    {
+                      "id": "01945a3d-2a00-7a00-8b00-000000000a01",
+                      "tool": "delete_project",
+                      "title": "Delete a project",
+                      "summary": "Deletes the project for good. It cannot be restored.",
+                      "risk": {
+                        "stakes": "high",
+                        "reversible": false
+                      },
+                      "arguments": {
+                        "id": "01945a3c-7b1e-7c3a-9d2f-4e5a6b7c8d9e"
+                      },
+                      "status": "approved"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/agent-runs/{id}/cancel": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ID"
+        }
+      ],
+      "post": {
+        "operationId": "cancelAgentRun",
+        "tags": [
+          "agents"
+        ],
+        "summary": "Cancel a run that has not finished",
+        "description": "Stops a run that has not finished. A turn in flight is discarded.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The canceled run.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunDetail"
+                },
+                "example": {
+                  "id": "01945a3d-1f00-7a00-8b00-000000000001",
+                  "agent": "project-summarizer",
+                  "status": "canceled",
+                  "input": "Delete the Apollo project",
+                  "output": "",
+                  "error": "",
+                  "error_code": "",
+                  "turns": 1,
+                  "usage": {
+                    "input_tokens": 1830,
+                    "output_tokens": 212,
+                    "cache_read_tokens": 0,
+                    "cost_micros": 8670
+                  },
+                  "created_at": "2026-12-20T10:20:00Z",
+                  "updated_at": "2026-12-20T10:20:04Z",
+                  "steps": [
+                    {
+                      "seq": 1,
+                      "kind": "input"
+                    },
+                    {
+                      "seq": 2,
+                      "kind": "tool_call",
+                      "call_id": "call_1",
+                      "tool": "delete_project",
+                      "status": "pending"
+                    }
+                  ],
+                  "approvals": []
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/webhook-subscriptions": {
+      "get": {
+        "operationId": "listWebhookSubscriptions",
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "List webhook subscriptions (tenant admin)",
+        "description": "Returns one page of the tenant's webhook subscriptions, newest first, without their secrets. Tenant admins only. The list_webhook_subscriptions action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "webhooks:manage"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque value from next_cursor."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of subscriptions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSubscriptionPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "01945a3e-1000-7a00-8b00-0000000000b1",
+                      "url": "https://hooks.example.com/agents",
+                      "events": [
+                        "agent_run.finished"
+                      ],
+                      "created_at": "2026-12-20T11:00:00Z"
+                    }
+                  ],
+                  "has_more": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWebhookSubscription",
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Create a webhook subscription (tenant admin)",
+        "description": "Sends signed agent events to an https URL. Each delivery has Webhook-Id, Webhook-Event and Webhook-Signature (t=<unix>,v1=<hex HMAC-SHA256 of t.body>). The response holds the signing secret once; it is stored sealed and never shown again, so this route takes no Idempotency-Key. Tenant admins only. The create_webhook_subscription action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "webhooks:manage"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewWebhookSubscription"
+              },
+              "example": {
+                "url": "https://hooks.example.com/agents",
+                "events": [
+                  "agent_run.finished"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created. Store the secret now.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedWebhookSubscription"
+                },
+                "example": {
+                  "id": "01945a3e-1000-7a00-8b00-0000000000b1",
+                  "url": "https://hooks.example.com/agents",
+                  "events": [
+                    "agent_run.finished"
+                  ],
+                  "created_at": "2026-12-20T11:00:00Z",
+                  "secret": "whsec_MVQXGZLDOJUXA5DF6ZLSOR2GK3TE"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AgentNeedsApproval"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/webhook-subscriptions/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ID"
+        }
+      ],
+      "delete": {
+        "operationId": "deleteWebhookSubscription",
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Delete a webhook subscription (tenant admin)",
+        "description": "Stops event delivery to the subscription's URL and drops its queued deliveries. Tenant admins only. The delete_webhook_subscription action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "webhooks:manage"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AgentNeedsApproval"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/agent-runs/{id}/feedback": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ID"
+        }
+      ],
+      "post": {
+        "operationId": "rateAgentRun",
+        "tags": [
+          "agents"
+        ],
+        "summary": "Rate an agent run",
+        "description": "Stores the caller's rating of a run, up or down, with an optional comment and corrected output. A new rating replaces the caller's earlier one. A down rating with a correction can become a regression eval case. Returns 503 when no model is configured. The rate_agent_run action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRating"
+              },
+              "example": {
+                "rating": "down",
+                "comment": "It said the rename worked.",
+                "corrected_output": "I could not rename Apollo: update_project needs the current version from get_project."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored rating.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentFeedback"
+                },
+                "example": {
+                  "run_id": "01945a3d-1f00-7a00-8b00-000000000001",
+                  "rating": "down",
+                  "comment": "It said the rename worked.",
+                  "corrected_output": "I could not rename Apollo: update_project needs the current version from get_project.",
+                  "updated_at": "2026-12-20T10:30:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/agent-runs/{id}/events": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ID"
+        }
+      ],
+      "get": {
+        "operationId": "streamAgentRunEvents",
+        "tags": [
+          "agents"
+        ],
+        "summary": "Stream run events",
+        "description": "Server-sent events for one run. Each connection starts with run.snapshot: the status, turns, usage, the last message sequence number and the pending approvals, so a client can resume without polling. Then step.started, tool.called (tool names and arguments, redacted like logs), tool.result (tool, status and a short summary) and step.answered (id = message sequence number), approval.requested, run.status, and run.finished with the token usage and cost (no id). Send Last-Event-ID to resume after the last stored step you saw. The stream ends when the run finishes or after 5 minutes; reconnect with Last-Event-ID.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            },
+            "description": "The id of the last event received."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An event stream.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "id: 1\nevent: step.started\ndata: {\"seq\":1}\n\nid: 2\nevent: tool.called\ndata: {\"seq\":2,\"calls\":[{\"call_id\":\"call_1\",\"tool\":\"list_projects\"}]}\n\nevent: run.finished\ndata: {\"status\":\"done\",\"turns\":2}\n\n"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/activity": {
+      "get": {
+        "operationId": "listActivity",
+        "tags": [
+          "activity"
+        ],
+        "summary": "List activity",
+        "description": "Returns one page of the tenant's audit events, newest first: who acted (a person, an agent or a service), the action, its target and the time. A member sees their own events, including agents that acted for them. A tenant admin sees every event. The list_activity action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "activity:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque value from next_cursor."
+          },
+          {
+            "name": "actor_kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "human",
+                "agent",
+                "service"
+              ]
+            },
+            "description": "Only events by this kind of actor."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of events.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "01945a3f-2000-7a00-8b00-0000000000c1",
+                      "actor_kind": "agent",
+                      "client_id": "keelson",
+                      "action": "project.update",
+                      "outcome": "success",
+                      "target": "01945a3c-0000-7000-8000-000000000001",
+                      "agent_run_id": "01945a3d-1f00-7a00-8b00-000000000001",
+                      "at": "2026-12-20T10:31:00Z"
+                    }
+                  ],
+                  "has_more": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/agent-memory": {
+      "get": {
+        "operationId": "listAgentMemory",
+        "tags": [
+          "agents"
+        ],
+        "summary": "List agent memory notes",
+        "description": "Returns one page of the caller's saved notes, in name order. Every agent run of the caller reads them as data. Each person sees only their own notes. Returns 503 when no model is configured. The list_agent_memory action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque value from next_cursor."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of notes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "name": "tone",
+                      "value": "Answer in two sentences.",
+                      "updated_at": "2026-12-20T10:00:00Z"
+                    }
+                  ],
+                  "has_more": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/agent-memory/{name}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/MemoryName"
+        }
+      ],
+      "put": {
+        "operationId": "setAgentMemory",
+        "tags": [
+          "agents"
+        ],
+        "summary": "Save an agent memory note",
+        "description": "Creates or replaces the caller's note with this name. A person keeps at most 50 notes of 500 characters; a new note past that gets 409. The set_agent_memory action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemoryValue"
+              },
+              "example": {
+                "value": "Answer in two sentences."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved note.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryNote"
+                },
+                "example": {
+                  "name": "tone",
+                  "value": "Answer in two sentences.",
+                  "updated_at": "2026-12-20T10:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AgentNeedsApproval"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgentMemory",
+        "tags": [
+          "agents"
+        ],
+        "summary": "Delete an agent memory note",
+        "description": "Deletes the caller's note with this name for good. The delete_agent_memory action runs this route.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": [
+              "agents:run"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AgentNeedsApproval"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-protected-resource": {
+      "get": {
+        "operationId": "protectedResourceMetadata",
+        "tags": [
+          "mcp"
+        ],
+        "summary": "OAuth protected resource metadata",
+        "description": "RFC 9728 metadata for the MCP server: the resource URL that tokens must name as audience, the authorization server and the scopes.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectedResourceMetadata"
+                },
+                "example": {
+                  "resource": "https://app.example.com/mcp",
+                  "authorization_servers": [
+                    "https://login.example.com"
+                  ],
+                  "scopes_supported": [
+                    "projects:read",
+                    "projects:write",
+                    "agents:run",
+                    "webhooks:manage",
+                    "activity:read"
+                  ],
+                  "bearer_methods_supported": [
+                    "header"
+                  ],
+                  "resource_name": "keelson MCP server"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-protected-resource/mcp": {
+      "get": {
+        "operationId": "protectedResourceMetadataMcp",
+        "tags": [
+          "mcp"
+        ],
+        "summary": "OAuth protected resource metadata (path form)",
+        "description": "RFC 9728 metadata for the MCP server: the resource URL that tokens must name as audience, the authorization server and the scopes.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectedResourceMetadata"
+                },
+                "example": {
+                  "resource": "https://app.example.com/mcp",
+                  "authorization_servers": [
+                    "https://login.example.com"
+                  ],
+                  "scopes_supported": [
+                    "projects:read",
+                    "projects:write",
+                    "agents:run",
+                    "webhooks:manage",
+                    "activity:read"
+                  ],
+                  "bearer_methods_supported": [
+                    "header"
+                  ],
+                  "resource_name": "keelson MCP server"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcp",
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Remote MCP server (Streamable HTTP, stateless)",
+        "description": "MCP 2026-07-28 with JSON responses: server/discover, tools/list and tools/call, plus initialize for 2025-11-25 clients. Send MCP-Protocol-Version, Mcp-Method and, for tools/call, Mcp-Name. Query: read_only=true and toolsets=core,agents,admin or all (default core). The bearer token's audience must be this server's /mcp URL. A 401 names the resource metadata in WWW-Authenticate. GET and DELETE get 405.",
+        "security": [
+          {
+            "bearer": [
+              "projects:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "MCP-Protocol-Version",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Mcp-Method",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Mcp-Name",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "read_only",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "toolsets",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JSONRPCMessage"
+              },
+              "example": {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/list",
+                "params": {
+                  "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientCapabilities": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A JSON-RPC response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JSONRPCMessage"
+                },
+                "example": {
+                  "jsonrpc": "2.0",
+                  "id": 1,
+                  "result": {
+                    "resultType": "complete",
+                    "tools": [],
+                    "ttlMs": 300000,
+                    "cacheScope": "private"
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "A notification was accepted."
+          },
+          "400": {
+            "description": "Malformed request, header mismatch (-32020) or unsupported version (-32022).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JSONRPCMessage"
+                },
+                "example": {
+                  "jsonrpc": "2.0",
+                  "id": 1,
+                  "error": {
+                    "code": -32020,
+                    "message": "The Mcp-Method header must equal the method."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid token for this resource.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JSONRPCMessage"
+                },
+                "example": {
+                  "jsonrpc": "2.0",
+                  "id": null,
+                  "error": {
+                    "code": -32001,
+                    "message": "Authentication required."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A foreign Origin, or a token with no scope this server uses.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JSONRPCMessage"
+                },
+                "example": {
+                  "jsonrpc": "2.0",
+                  "id": null,
+                  "error": {
+                    "code": -32600,
+                    "message": "Origin not allowed."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown method (-32601).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JSONRPCMessage"
+                },
+                "example": {
+                  "jsonrpc": "2.0",
+                  "id": 1,
+                  "error": {
+                    "code": -32601,
+                    "message": "Method not found: resources/list"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/llms.txt": {
+      "get": {
+        "operationId": "llmsTxt",
+        "tags": [
+          "docs"
+        ],
+        "summary": "The llms.txt index for agents",
+        "description": "An llms.txt v2.1 file: the service name, a summary, the base URL, and lists of links to the contract, the actions page, the MCP endpoint and every action. API and MCP responses link to it with Link: </llms.txt>; rel=\"describedby\".",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The llms.txt file.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "# Keelson API\n\n> Contract for the Keelson HTTP API.\n\nBase URL: https://app.example.com/\n\n## API\n\n- [OpenAPI 3.1](openapi.json): routes, schemas, error codes and hints\n"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/actions.md": {
+      "get": {
+        "operationId": "actionsMarkdown",
+        "tags": [
+          "docs"
+        ],
+        "summary": "Every action as markdown",
+        "description": "One section per registry action with its scope, class, approval rule, next steps and input schema. Actions of a feature flag that is off are left out.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The actions page.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "# Actions\n\n## list_projects\n\nList the projects in the active tenant.\n\n- Scope: `projects:read`\n"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "tags": [
+          "docs"
+        ],
+        "summary": "This contract",
+        "description": "Returns this OpenAPI document as the binary embeds it.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The OpenAPI document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "openapi": "3.1.0",
+                  "info": {
+                    "title": "Keelson API",
+                    "version": "1.0.0"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-keelson_session",
+        "description": "Browser session. Unsafe methods also need X-CSRF-Protection: 1."
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "RFC 9068 access token. The org_id claim selects the tenant. Scopes: projects:read, projects:write, agents:run, webhooks:manage, activity:read. POST /mcp takes only tokens whose audience is the MCP resource URL."
+      },
+      "webhookSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Webhook-Signature"
+      }
+    },
+    "parameters": {
+      "ID": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The ETag from the last read."
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "CSRF": {
+        "name": "X-CSRF-Protection",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "const": "1"
+        },
+        "description": "Required for session requests, not for bearer requests."
+      },
+      "MemoryName": {
+        "name": "name",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+        }
+      }
+    },
+    "headers": {
+      "ETag": {
+        "description": "Quoted project version.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "IdempotentReplayed": {
+        "description": "true when the response is a stored replay.",
+        "schema": {
+          "type": "string",
+          "const": "true"
+        }
+      },
+      "RetryAfter": {
+        "description": "Seconds to wait.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "RateLimitLimit": {
+        "description": "Requests the bucket holds when full (IETF RateLimit header fields draft).",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "RateLimitRemaining": {
+        "description": "Requests left in the bucket. It is 0 on a 429.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "RateLimitReset": {
+        "description": "Seconds until the next request is allowed.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "The request is malformed or has invalid fields, or its body stopped arriving before the read timeout.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Bad Request",
+              "status": 400,
+              "code": "invalid_argument",
+              "detail": "The request has invalid fields.",
+              "hint": "Fix the fields listed in errors, then send the request again.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+              "errors": [
+                {
+                  "field": "name",
+                  "message": "must not be empty"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No valid credentials.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Unauthorized",
+              "status": 401,
+              "code": "unauthenticated",
+              "detail": "Authentication required.",
+              "hint": "Sign in again, or send a valid bearer access token.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The caller lacks the scope or role.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Forbidden",
+              "status": 403,
+              "code": "permission_denied",
+              "detail": "The credential does not grant projects:write.",
+              "hint": "Use a credential that holds the needed scope or role.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The resource does not exist in the caller's tenant, or the path is unknown.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Not Found",
+              "status": 404,
+              "code": "not_found",
+              "detail": "Project not found.",
+              "hint": "Use list_projects to find a valid id.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "The request conflicts with a request still running.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Conflict",
+              "status": 409,
+              "code": "conflict",
+              "detail": "A request with this Idempotency-Key is still running.",
+              "hint": "Wait for the other request to finish, then retry.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "PreconditionFailed": {
+        "description": "If-Match does not match the current version.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Precondition Failed",
+              "status": 412,
+              "code": "precondition_failed",
+              "detail": "The project changed since you read it.",
+              "hint": "Get the project again for its current version, then retry with it.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "The body is larger than the server limit.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Request Entity Too Large",
+              "status": 413,
+              "code": "payload_too_large",
+              "detail": "The request body is too large.",
+              "hint": "Send a smaller body.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "The content type is not application/json.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Unsupported Media Type",
+              "status": 415,
+              "code": "unsupported_media_type",
+              "detail": "The request body must be application/json.",
+              "hint": "Send the body as application/json.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "The Idempotency-Key was used with a different request.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Unprocessable Entity",
+              "status": 422,
+              "code": "unprocessable",
+              "detail": "This Idempotency-Key was used with a different request.",
+              "hint": "Use a new Idempotency-Key for a different request.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "PreconditionRequired": {
+        "description": "A required precondition header is missing.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Precondition Required",
+              "status": 428,
+              "code": "precondition_required",
+              "detail": "Send If-Match with the ETag from your last read.",
+              "hint": "GET the resource and send its ETag in If-Match.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too many requests. A bearer client has its own bucket per tenant, next to the per-account and per-IP buckets.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Too Many Requests",
+              "status": 429,
+              "code": "rate_limited",
+              "detail": "Too many requests. Retry later.",
+              "hint": "Wait for the seconds in Retry-After, then retry.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimitLimit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimitRemaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimitReset"
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected failure. Every 500 has the same generic body.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Internal Server Error",
+              "status": 500,
+              "code": "internal",
+              "hint": "Retry later. If it fails again, give trace_id to support.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "The identity provider cannot be reached. Retry later. The body is the generic problem document.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Service Unavailable",
+              "status": 503,
+              "code": "unavailable",
+              "hint": "Retry later.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "AgentNeedsApproval": {
+        "description": "The caller lacks the scope or the role. An agent token, one with an act claim, also gets this here, because the action needs a person's approval: an agent calls it over MCP, where the user confirms it.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Forbidden",
+              "status": 403,
+              "code": "permission_denied",
+              "detail": "An agent cannot run delete_project here without a person's approval.",
+              "hint": "Call delete_project over MCP so the user confirms it, or ask the user to do it in the app.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      },
+      "TooManyAgentRuns": {
+        "description": "Too many requests, or the workspace already has its cap of agent runs queued or running (20). Retry-After says when to try again. Cancel a run to start one sooner.",
+        "headers": {
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimitLimit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimitRemaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimitReset"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Too Many Requests",
+              "status": 429,
+              "code": "rate_limited",
+              "detail": "Your workspace has 20 agent runs queued or running.",
+              "hint": "Wait for a run to finish, or cancel one, then start again.",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Project": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "owner_id",
+          "name",
+          "description",
+          "created_at",
+          "updated_at",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "ProjectPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next page. Absent on the last page."
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "true when next_cursor leads to more items."
+          }
+        }
+      },
+      "NewProject": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "UpdateProject": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "Membership": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tenant_id",
+          "tenant_name",
+          "role"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenant_name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "admin",
+          "member"
+        ]
+      },
+      "Me": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user_id",
+          "email",
+          "name",
+          "tenant_id",
+          "role",
+          "memberships"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Membership"
+            }
+          }
+        }
+      },
+      "SwitchTenant": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tenant_id"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "message"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "conflict",
+              "internal",
+              "invalid_argument",
+              "method_not_allowed",
+              "not_found",
+              "payload_too_large",
+              "permission_denied",
+              "precondition_failed",
+              "precondition_required",
+              "rate_limited",
+              "unauthenticated",
+              "unavailable",
+              "unprocessable",
+              "unsupported_media_type"
+            ],
+            "description": "Stable error code. Branch on it, not on title or detail. One code per HTTP status."
+          },
+          "detail": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string",
+            "description": "What to do next. It names a real next step."
+          },
+          "trace_id": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          }
+        }
+      },
+      "Version": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sha"
+        ],
+        "properties": {
+          "sha": {
+            "type": "string"
+          }
+        }
+      },
+      "WebhookEvent": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "WebhookResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "duplicate"
+            ]
+          }
+        }
+      },
+      "AgentUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_tokens",
+          "cost_micros"
+        ],
+        "properties": {
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Includes cached input tokens."
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cache_read_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cost_micros": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Model cost in millionths of a US dollar, from the operator's LLM_PRICE_* settings."
+          }
+        },
+        "description": "Token totals and model cost of the run."
+      },
+      "AgentRun": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "agent",
+          "status",
+          "input",
+          "output",
+          "error",
+          "error_code",
+          "turns",
+          "usage",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agent": {
+            "type": "string",
+            "enum": [
+              "project-summarizer"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "waiting_approval",
+              "done",
+              "failed",
+              "canceled"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "output": {
+            "type": "string",
+            "description": "The final answer when status is done."
+          },
+          "error": {
+            "type": "string",
+            "description": "Why the run failed."
+          },
+          "error_code": {
+            "type": "string",
+            "enum": [
+              "",
+              "budget_exceeded",
+              "turn_limit",
+              "model_failed",
+              "unknown_agent",
+              "access_revoked"
+            ],
+            "description": "Stable reason for a failed run. Empty while the run has not failed."
+          },
+          "turns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "usage": {
+            "$ref": "#/components/schemas/AgentUsage"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AgentRunPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentRun"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next page. Absent on the last page."
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "true when next_cursor leads to more items."
+          }
+        }
+      },
+      "AgentStep": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "kind"
+        ],
+        "description": "One entry of the run history. Message content is left out.",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "input",
+              "tool_call",
+              "answer"
+            ]
+          },
+          "call_id": {
+            "type": "string",
+            "description": "The tool call id, unique within one assistant message."
+          },
+          "tool": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "FAILED",
+              "pending"
+            ]
+          }
+        }
+      },
+      "AgentApproval": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tool",
+          "title",
+          "summary",
+          "risk",
+          "arguments",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tool": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The action title from the registry."
+          },
+          "summary": {
+            "type": "string",
+            "description": "What one call does, for the person who approves it."
+          },
+          "risk": {
+            "$ref": "#/components/schemas/AgentRisk"
+          },
+          "arguments": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The arguments the model wrote for the tool."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "denied"
+            ]
+          }
+        }
+      },
+      "AgentRunDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "agent",
+          "status",
+          "input",
+          "output",
+          "error",
+          "error_code",
+          "turns",
+          "usage",
+          "created_at",
+          "updated_at",
+          "steps",
+          "approvals"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agent": {
+            "type": "string",
+            "enum": [
+              "project-summarizer"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "waiting_approval",
+              "done",
+              "failed",
+              "canceled"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "output": {
+            "type": "string",
+            "description": "The final answer when status is done."
+          },
+          "error": {
+            "type": "string",
+            "description": "Why the run failed."
+          },
+          "error_code": {
+            "type": "string",
+            "enum": [
+              "",
+              "budget_exceeded",
+              "turn_limit",
+              "model_failed",
+              "unknown_agent",
+              "access_revoked"
+            ],
+            "description": "Stable reason for a failed run. Empty while the run has not failed."
+          },
+          "turns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "usage": {
+            "$ref": "#/components/schemas/AgentUsage"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentStep"
+            }
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentApproval"
+            }
+          }
+        }
+      },
+      "NewAgentRun": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agent",
+          "input"
+        ],
+        "properties": {
+          "agent": {
+            "type": "string",
+            "enum": [
+              "project-summarizer"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "context": {
+            "$ref": "#/components/schemas/AgentRunContext"
+          }
+        }
+      },
+      "ApprovalDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "approval_id",
+          "approved"
+        ],
+        "properties": {
+          "approval_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "approved": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AgentRisk": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stakes",
+          "reversible"
+        ],
+        "description": "How much harm one call can do and whether it can be undone, from the action in the registry.",
+        "properties": {
+          "stakes": {
+            "type": "string",
+            "enum": [
+              "low",
+              "high"
+            ]
+          },
+          "reversible": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RunRating": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rating"
+        ],
+        "properties": {
+          "rating": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "corrected_output": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "The answer the run should have given. A down rating with a correction becomes a regression eval case."
+          }
+        }
+      },
+      "AgentFeedback": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "rating",
+          "comment",
+          "corrected_output",
+          "updated_at"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "corrected_output": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WebhookSubscription": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "url",
+          "events",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEventType"
+            },
+            "maxItems": 2
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WebhookEventType": {
+        "type": "string",
+        "enum": [
+          "agent_approval.requested",
+          "agent_run.finished"
+        ]
+      },
+      "CreatedWebhookSubscription": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "url",
+          "events",
+          "created_at",
+          "secret"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEventType"
+            },
+            "maxItems": 2
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Shown once. Verify the Webhook-Signature header with it. It is never shown again."
+          }
+        }
+      },
+      "WebhookSubscriptionPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookSubscription"
+            }
+          },
+          "next_cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NewWebhookSubscription": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "events"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 9,
+            "maxLength": 2048,
+            "description": "https URL that receives the events."
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEventType"
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        }
+      },
+      "ProtectedResourceMetadata": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resource",
+          "authorization_servers",
+          "scopes_supported",
+          "bearer_methods_supported",
+          "resource_name"
+        ],
+        "properties": {
+          "resource": {
+            "type": "string",
+            "format": "uri"
+          },
+          "authorization_servers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "scopes_supported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bearer_methods_supported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resource_name": {
+            "type": "string"
+          }
+        }
+      },
+      "JSONRPCMessage": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "jsonrpc"
+        ],
+        "description": "One JSON-RPC 2.0 request, notification or response. The MCP 2026-07-28 schema defines the methods and results.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "AgentRunContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "view"
+        ],
+        "description": "The screen the person had open. The model reads it as data; it never grants a tool or a scope.",
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "projects",
+              "project",
+              "agent_runs",
+              "agent_run"
+            ]
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "The search text on the screen."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "created_at",
+              "-created_at",
+              "name",
+              "-name"
+            ]
+          },
+          "selected_ids": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Ids of the items the person had open or selected."
+          }
+        }
+      },
+      "Activity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "actor_kind",
+          "action",
+          "outcome",
+          "at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actor_kind": {
+            "type": "string",
+            "enum": [
+              "human",
+              "agent",
+              "service"
+            ]
+          },
+          "client_id": {
+            "type": "string",
+            "description": "The OAuth client of the agent. Absent for people."
+          },
+          "action": {
+            "type": "string",
+            "description": "What happened, for example project.update or agent.cancel."
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string",
+            "description": "The id or name the action changed."
+          },
+          "agent_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The product agent run that acted."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ActivityPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Activity"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next page. Absent on the last page."
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "true when next_cursor leads to more items."
+          }
+        }
+      },
+      "MemoryNote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value",
+          "updated_at"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MemoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryNote"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Cursor for the next page. Absent on the last page."
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "true when next_cursor leads to more items."
+          }
+        }
+      },
+      "MemoryValue": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      }
+    }
+  }
+}

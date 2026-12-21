@@ -1,0 +1,43 @@
+# One version of each dependency. Bump here, never in package.json.
+catalog:
+  "@babel/core": 8.1.9
+  "@playwright/test": 1.66.1
+  "@rolldown/plugin-babel": 0.3.2
+  "@stylexjs/stylex": 0.19.2
+  "@stylexjs/unplugin": 0.19.2
+  "@tanstack/react-query": 5.108.9
+  "@tanstack/react-router": 1.171.0
+  "@tanstack/router-cli": 1.168.2
+  "@tanstack/router-plugin": 1.170.1
+  "@types/node": 26.6.12
+  "@types/react": 19.3.4
+  "@types/react-dom": 19.3.0
+  "@vitejs/plugin-react": 6.3.1
+  babel-plugin-react-compiler: 1.0.0
+  openapi-fetch: 0.17.0
+  openapi-typescript: 7.13.0
+  react: 19.3.1
+  react-doctor: 0.9.23
+  react-dom: 19.3.1
+  typescript: 7.1.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+
+# pnpm 11+ has these on by default. They stay written so nobody turns them off by accident.
+minimumReleaseAge: 1440
+blockExoticSubdeps: true
+strictDepBuilds: true
+
+allowBuilds:
+  esbuild: true
+
+# Every plugin loads the Vite copy that Vite+ ships.
+overrides:
+  vite@*: "catalog:"
+
+# Agent skills come from this repo's .claude/skills only, never from a dependency.
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/router-plugin":
+    skills: false

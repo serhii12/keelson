@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Kamal runs this after the server pulled the new image and before the new
+# container starts. It runs the image's migrate command as keelson_owner, in a
+# container of its own, so the serving app never holds the owner URL.
+#
+# Docker runs on the server over Tailscale SSH. `-e DATABASE_URL` with no
+# value copies the variable from this process, so the owner URL is in no
+# command line on either machine and in no log.
+set -euo pipefail
+
+# The command that applies every pending migration and exits, for example
+# "migrate", "bin/rails db:migrate" or "npx prisma migrate deploy".
+migrate_command="migrate"
+
+if [ "${KAMAL_COMMAND:-}" = rollback ]; then
+  echo "pre-deploy: rollback, so no migration. A rollback restores code only."
+  exit 0
+fi
+: "${KAMAL_VERSION:?Kamal sets KAMAL_VERSION}"
+case "$migrate_command" in
+  "<"*) echo "pre-deploy: set migrate_command in .kamal/hooks/pre-deploy." >&2; exit 1 ;;
+esac
+if [ -z "${MIGRATE_DATABASE_URL:-}" ]; then
+  echo "pre-deploy: MIGRATE_DATABASE_URL is empty. Add the keelson_owner URL to the app's Infisical project." >&2
+  exit 1
+fi
+read -r -a cmd <<<"$migrate_command"
+
+# Kamal is a Ruby gem, so Ruby is on every machine that runs this hook.
+if ! read -r image host user < <(ruby -ryaml -e '
+  c = YAML.load_file("config/deploy.yml")
+  puts [ "#{c.dig("registry", "server")}/#{c["image"]}", c.dig("accessories", "backup", "host"), c.dig("ssh", "user") || "root" ].join(" ")
+') || [ -z "${user:-}" ]; then
+  echo "pre-deploy: cannot read the image, the backup host or the SSH user from config/deploy.yml." >&2
+  exit 1
+fi
+
+# The tailnet already authenticates the peer, so trusting the first host
+# key seen over it is safe.
+install -m 0700 -d ~/.ssh
+ssh-keygen -F "$host" >/dev/null 2>&1 || ssh-keyscan -T 15 "$host" >>~/.ssh/known_hosts 2>/dev/null
+
+echo "pre-deploy: migrating with $image:$KAMAL_VERSION on $host"
+DATABASE_URL="$MIGRATE_DATABASE_URL" DOCKER_HOST="ssh://$user@$host" docker run --rm --network kamal \
+  --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+  -e DATABASE_URL "$image:$KAMAL_VERSION" "${cmd[@]}"

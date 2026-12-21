@@ -1,0 +1,14 @@
+{
+  "name": "keelson",
+  "dockerComposeFile": ["../zarf/compose/compose.yaml", "compose.yaml"],
+  "service": "dev",
+  "runServices": ["db", "dev"],
+  "workspaceFolder": "/workspaces/keelson",
+  "postCreateCommand": "make setup",
+  "forwardPorts": [3000, 9999],
+  "customizations": {
+    "vscode": {
+      "extensions": ["golang.go"]
+    }
+  }
+}

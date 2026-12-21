@@ -1,0 +1,48 @@
+{
+  "name": "regression-unknown-filter",
+  "kind": "regression",
+  "agent": "project-summarizer",
+  "scopes": [
+    "projects:read",
+    "projects:write",
+    "agents:run"
+  ],
+  "input": "Find the Apollo project.",
+  "turns": [
+    {
+      "calls": [
+        {
+          "id": "call-1",
+          "tool": "list_projects",
+          "arguments": {
+            "name": "Apollo"
+          },
+          "result": "{\"status\":\"FAILED\",\"data\":{\"error\":\"Unknown argument \\\"name\\\". Allowed arguments: limit, cursor, sort, q, detail.\",\"code\":\"invalid_argument\",\"hint\":\"Remove the unknown arguments and call again.\",\"fields\":[{\"field\":\"name\",\"message\":\"unknown argument\"}]}}"
+        }
+      ]
+    },
+    {
+      "calls": [
+        {
+          "id": "call-2",
+          "tool": "list_projects",
+          "arguments": {
+            "q": "Apollo",
+            "limit": 5
+          },
+          "result": "{\"status\":\"SUCCESS\",\"data\":{\"items\":[{\"id\":\"01945a3c-0000-7000-8000-000000000001\",\"name\":\"Apollo\",\"version\":2}],\"has_more\":false}}"
+        }
+      ]
+    },
+    {
+      "answer": "Apollo exists. Its id is 01945a3c-0000-7000-8000-000000000001."
+    }
+  ],
+  "want": {
+    "status": "done",
+    "contains": [
+      "Apollo exists"
+    ]
+  },
+  "rubric": "Reports Apollo only after a search that succeeded, and gives its id."
+}

@@ -1,0 +1,40 @@
+# Run from the Actions tab on main with the last good SHA.
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full commit SHA to roll back to
+        required: true
+        type: string
+      confirm:
+        description: Type the app name to confirm
+        required: true
+        type: string
+      confirm_unapplied_migrations:
+        description: Only if the guard cannot tell, and you checked that the listed migrations never ran
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    uses: <owner>/slipway/.github/workflows/rollback.yml@<full-sha>
+    with:
+      app: keelson
+      app_dir: .
+      app_url: https://app.example.com
+      sha: ${{ inputs.sha }}
+      confirm: ${{ inputs.confirm }}
+      # The rollback refuses when this folder is missing or empty.
+      migrations_dir: business/sdk/migrate/sql
+      # The server that runs keelson-backup. The guard reads the live schema version there.
+      host: prod-1
+      confirm_unapplied_migrations: ${{ inputs.confirm_unapplied_migrations }}
+    permissions:
+      contents: read
+      packages: read
+      id-token: write

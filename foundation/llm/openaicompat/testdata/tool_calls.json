@@ -1,0 +1,37 @@
+{
+  "id": "chatcmpl-9x2LhQk3",
+  "object": "chat.completion",
+  "created": 1766250000,
+  "model": "gpt-4.1-mini-2025-04-14",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_Wq1",
+            "type": "function",
+            "function": {"name": "list_projects", "arguments": "{\"name_contains\":\"apollo\",\"limit\":5}"}
+          },
+          {
+            "type": "function",
+            "function": {"name": "get_project", "arguments": {"id": "0193b5c4-6a1e-7b2a-9c3d-4e5f6a7b8c9d"}}
+          }
+        ],
+        "refusal": null
+      },
+      "logprobs": null,
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 412,
+    "completion_tokens": 58,
+    "total_tokens": 470,
+    "prompt_tokens_details": {"cached_tokens": 256, "audio_tokens": 0},
+    "completion_tokens_details": {"reasoning_tokens": 0}
+  },
+  "system_fingerprint": "fp_3a6d"
+}

@@ -1,0 +1,41 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  # web:start
+  - package-ecosystem: npm
+    directory: /api/frontends/web
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # web:end
+
+  - package-ecosystem: docker
+    directories:
+      - /
+      - /.devcontainer
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker-compose
+    directory: /zarf/compose
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

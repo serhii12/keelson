@@ -1,0 +1,38 @@
+# Keelson
+
+> A Go service template: a multi-tenant API on Postgres with Row-Level Security, an action registry that feeds HTTP routes, agent tools and an MCP server, and an optional React app embedded in the same binary.
+
+Set up a clean clone with `make setup`. It reads `DATABASE_URL` and `MIGRATE_DATABASE_URL` from the environment or `.env` and creates that database and its roles, named as on the server: `<db>_owner`, `<db>_app`, `<db>_backup`. Check a change with `make check`. `bin/app` reads `.env` too. Every CLI command takes `--json`, except `call`, whose `--json` holds the action's arguments and whose output is always JSON. `bin/app help --json` lists the commands, flags, settings and exit codes. For a first action call in development, run `make fakeidp` and `make run`, then `export APP_TOKEN=$(bin/app token)` and `bin/app call list_projects --json '{}'`. A running app serves its own `/llms.txt` for agents that use the product. In production the app uses its server's shared Postgres, `platform-db`, and collector, `platform-otel`.
+
+## Start here
+
+- [AGENTS.md](AGENTS.md): the rules for coding agents, each with its enforcer
+- [README](README.md): the stack, the layout and the two quick starts
+- [CLI](docs/cli.md): commands, exit codes and doctor checks
+- [Contributing](CONTRIBUTING.md): setup, checks, comment and test rules
+
+## Rules
+
+- [Workflow](docs/rules/workflow.md): commands, strict CI, stack changes
+- [Layers](docs/rules/layers.md): import direction, platform features before libraries, dependencies
+- [API](docs/rules/api.md): actions, requests and errors
+- [Data](docs/rules/data.md): tenant columns, Row-Level Security, expand-only migrations
+- [Style](docs/rules/style.md): comments and the Go anti-slop analyzers
+- [Tests](docs/rules/tests.md): what a test must find and what never gets deleted
+- [Frontend](docs/rules/frontend.md): the React app and the generated client
+- [Agents](docs/rules/agents.md): coding agents as principals, agents in the product
+- [Telemetry](docs/rules/telemetry.md): the wide event and logs
+
+## Design
+
+- [Architecture](docs/architecture.md): a request step by step, layers, tenancy, ports
+- [Security](docs/security.md): the threat model and the code that enforces each line
+- [Testing](docs/testing.md): test policy and how to run tests
+- [Deploy](docs/deploy.md): release flow, migrations, settings, secrets, rollback, backups, restore and host replacement
+- [ADR index](docs/adr/README.md): one record per stack decision
+
+## API
+
+- [OpenAPI 3.1](api/openapi.json): routes, schemas, problem codes and hints
+- [MCP server](docs/adr/0015-mcp-server.md): `POST /mcp`, protocol 2026-07-28, tools from the action registry
+- [Action registry](docs/adr/0014-action-registry.md): one definition per capability for every door
