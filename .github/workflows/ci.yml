@@ -333,6 +333,9 @@ jobs:
   # shows up only in the deploy, after the merge. Kamal comes from the
   # lockfile of the pinned Slipway commit, as in the deploy.
   deploy-config:
+    # The template ships Slipway placeholders, so this job can only fail
+    # there. A repo made from the template is not a template, so it runs.
+    if: ${{ !github.event.repository.is_template }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -426,8 +429,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          NEEDS: ${{ toJSON(needs) }}
+          IS_TEMPLATE: ${{ github.event.repository.is_template == true }}
         run: |
-          for r in $RESULTS; do
-            [ "$r" = success ] || { echo "a required job ended with: $r"; exit 1; }
-          done
+          # Every job must succeed. Only in the template may deploy-config be skipped.
+          bad="$(jq -r --arg tpl "$IS_TEMPLATE" 'to_entries[]
+            | select(.value.result != "success")
+            | select(($tpl == "true" and .key == "deploy-config" and .value.result == "skipped") | not)
+            | "\(.key): \(.value.result)"' <<<"$NEEDS")"
+          if [ -n "$bad" ]; then
+            echo "a required job did not succeed:"
+            echo "$bad"
+            exit 1
+          fi
