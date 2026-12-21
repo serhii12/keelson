@@ -1,0 +1,38 @@
+name: keelson
+
+services:
+  db:
+    image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    restart: unless-stopped
+    # The superuser that TEST_DATABASE_URL uses. scripts/setup.sh creates the
+    # app database and its roles from DATABASE_URL and MIGRATE_DATABASE_URL.
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+
+  fakeidp:
+    profiles: [idp]
+    image: golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
+    working_dir: /src
+    command: ["go", "run", "./api/tooling/fakeidp"]
+    environment:
+      FAKEIDP_ADDR: 0.0.0.0:9999
+      FAKEIDP_ISSUER: http://127.0.0.1:9999
+    ports:
+      - "127.0.0.1:9999:9999"
+    volumes:
+      - ../..:/src:ro
+      - gomod:/go/pkg/mod
+
+volumes:
+  db:
+  gomod:

@@ -1,0 +1,30 @@
+Keelson
+Copyright 2026 Serhii Panchyshyn
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file.
+
+This product includes or builds on the following work.
+
+ardanlabs/service
+  https://github.com/ardanlabs/service
+  License: Apache-2.0
+  The layout and patterns of this project follow ardanlabs/service.
+  See docs/adr/0016-deviations-from-ardanlabs-service.md for the differences.
+
+anti-slop oxlint rules
+  https://github.com/dmmulroy/anti-slop
+  Copyright (c) 2026 Dillon Mulroy
+  License: MIT
+  Vendored in api/frontends/web/tools/oxlint/anti-slop.
+  The MIT license text is in api/frontends/web/tools/oxlint/anti-slop/LICENSE.
+
+ESLint Stylistic (padding-line-between-statements)
+  https://github.com/eslint-stylistic/eslint-stylistic
+  Copyright OpenJS Foundation and other contributors, <www.openjsf.org>
+  Copyright (c) 2023-PRESENT ESLint Stylistic contributors
+  License: MIT
+  Vendored in api/frontends/web/tools/oxlint/anti-slop/vendor/eslint-stylistic.
+  The MIT license text is in
+  api/frontends/web/tools/oxlint/anti-slop/vendor/eslint-stylistic/LICENSE.
+  The local changes are listed in UPSTREAM.md in the same directory.

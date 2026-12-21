@@ -1,0 +1,15 @@
+# Added to zarf/compose/compose.yaml by devcontainer.json. Paths resolve from
+# zarf/compose, the first file. The dev container shares the db network, so
+# Postgres answers on 127.0.0.1:5432 as it does on a laptop.
+services:
+  dev:
+    build:
+      context: ../../.devcontainer
+    command: sleep infinity
+    network_mode: service:db
+    volumes:
+      - ../..:/workspaces/keelson:cached
+      - gomod:/go/pkg/mod
+    depends_on:
+      db:
+        condition: service_healthy

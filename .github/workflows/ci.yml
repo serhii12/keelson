@@ -1,0 +1,427 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable
+
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      test_ms: ${{ steps.test.outputs.ms }}
+    services:
+      postgres:
+        image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s
+          --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: go mod verify
+      - run: go mod tidy -diff
+      - run: go vet ./...
+      - run: scripts/deps-check.sh
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16.0
+      # The stock golangci-lint cannot load the antislop module plugin, so the
+      # analyzers run as their own multichecker.
+      - name: antislop
+        run: |
+          go -C tools/antislop test ./...
+          go -C tools/antislop build -o "$PWD/bin/antislop" ./cmd/antislop
+          bin/antislop ./...
+      # Text mode is the gate: govulncheck exits 0 with -json even when it finds a vulnerability.
+      - run: go tool govulncheck ./...
+      - run: scripts/secret-scan.sh
+      # -count=1: the database tests depend on Postgres, which the test
+      # cache restored by setup-go cannot see.
+      - id: test
+        env:
+          CI: "true"
+        run: |
+          start=$(date +%s%3N)
+          go test -race -shuffle=on -count=1 ./...
+          echo "ms=$(( $(date +%s%3N) - start ))" >> "$GITHUB_OUTPUT"
+
+  # web:start
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      build_ms: ${{ steps.build.outputs.ms }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: api/frontends/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: api/frontends/web/package.json
+          cache: pnpm
+          cache-dependency-path: api/frontends/web/pnpm-lock.yaml
+      - run: pnpm --dir api/frontends/web install --frozen-lockfile
+      - run: pnpm --dir api/frontends/web exec vp check
+      - run: pnpm --dir api/frontends/web exec tsc --noEmit
+      - run: pnpm --dir api/frontends/web exec vp test run
+      - run: pnpm --dir api/frontends/web react-doctor
+      - id: build
+        run: |
+          start=$(date +%s%3N)
+          pnpm --dir api/frontends/web build
+          echo "ms=$(( $(date +%s%3N) - start ))" >> "$GITHUB_OUTPUT"
+      - run: scripts/budget.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist
+          path: api/frontends/web/dist/
+          retention-days: 3
+  # web:end
+
+  openapi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # web:start
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: api/frontends/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: api/frontends/web/package.json
+          cache: pnpm
+          cache-dependency-path: api/frontends/web/pnpm-lock.yaml
+      - run: pnpm --dir api/frontends/web install --frozen-lockfile
+      - run: pnpm --dir api/frontends/web gen:api
+      - name: Generated client matches api/openapi.json
+        run: git diff --exit-code api/frontends/web/src/client/api/schema.d.ts
+      # web:end
+      - if: github.event_name == 'pull_request'
+        name: No breaking change to api/openapi.json
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git show "$BASE_SHA:api/openapi.json" > "$RUNNER_TEMP/base.json" || { echo "no api/openapi.json at base"; exit 0; }
+          go tool oasdiff breaking "$RUNNER_TEMP/base.json" api/openapi.json \
+            --fail-on ERR --allow-external-refs=false --format githubactions
+
+  # web:start
+  e2e:
+    needs: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s
+          --health-timeout 5s --health-retries 15
+    env:
+      APP_ENV: e2e
+      DATABASE_URL: postgres://keelson_app:keelson_app@localhost:5432/keelson?sslmode=disable
+      MIGRATE_DATABASE_URL: postgres://keelson_owner:keelson_owner@localhost:5432/keelson?sslmode=disable
+      PLAYWRIGHT_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: api/frontends/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: api/frontends/web/package.json
+          cache: pnpm
+          cache-dependency-path: api/frontends/web/pnpm-lock.yaml
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: api/frontends/web/dist/
+      - name: Create the database and its roles from the URLs
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: scripts/pg-init-app-role.sh
+      - run: |
+          go build -o bin/app ./api/services/app
+          go build -o bin/fakeidp ./api/tooling/fakeidp
+      - name: Start fakeidp and the app
+        run: |
+          bin/fakeidp > fakeidp.log 2>&1 &
+          until curl -fsS http://127.0.0.1:9999/.well-known/openid-configuration >/dev/null; do sleep 0.5; done
+          bin/app > app.log 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -fsS http://localhost:3000/up >/dev/null && exit 0
+            sleep 1
+          done
+          cat app.log; exit 1
+      - run: pnpm --dir api/frontends/web install --frozen-lockfile
+      - run: pnpm --dir api/frontends/web exec playwright install --with-deps chromium
+      - run: pnpm --dir api/frontends/web e2e
+      - if: failure()
+        run: cat app.log fakeidp.log
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: api/frontends/web/playwright-report/
+          retention-days: 7
+  # web:end
+
+  # The same check, with the same env, that the Slipway deploy runs before it
+  # pushes: the exact image migrates an empty database with DATABASE_URL
+  # alone, turns ready, and reports this commit.
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        env:
+          POSTGRES_PASSWORD: smoke
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s
+          --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --build-arg GIT_SHA="$GITHUB_SHA" -t "keelson:$GITHUB_SHA" .
+      # No OIDC_ISSUER and no IdP: the app must still start, migrate and turn ready.
+      - name: Smoke-test the exact image
+        run: |
+          docker run -d --name smoke --network host \
+            -e DATABASE_URL="postgres://postgres:smoke@localhost:5432/postgres?sslmode=disable" \
+            -e PORT=3000 "keelson:$GITHUB_SHA"
+          for _ in $(seq 1 30); do
+            if curl -fsS localhost:3000/up >/dev/null &&
+               [ "$(curl -fsS localhost:3000/version.json | jq -r .sha)" = "$GITHUB_SHA" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs smoke; exit 1
+
+  metrics:
+    needs:
+      - go
+      - web # web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # web:start
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: api/frontends/web/package.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: api/frontends/web/dist/
+      # web:end
+      - run: go build -trimpath -ldflags "-s -w" -o bin/app ./api/services/app
+      - env:
+          METRIC_GO_TEST_MS: ${{ needs.go.outputs.test_ms }}
+          METRIC_WEB_BUILD_MS: ${{ needs.web.outputs.build_ms }} # web
+        run: scripts/metrics.sh | tee metrics.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: metrics
+          path: metrics.jsonl
+          retention-days: 90
+
+  # A clean runner with no cache: make setup must work with no help, and
+  # make check must pass right after it.
+  first-try:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # setup.sh asks for Go and, with the web app, pnpm. Each install
+      # step below is the fix line that setup prints when the tool is missing.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      # web:start
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: api/frontends/web/package.json
+      # web:end
+      - run: make setup
+      - run: make check
+
+  # web:start
+  # The backend-only path must keep working: strip a copy, then check it.
+  backend-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s
+          --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Strip the web app from a copy
+        run: |
+          cp -a . "$RUNNER_TEMP/backend"
+          "$RUNNER_TEMP/backend/scripts/strip-frontend.sh"
+      - name: make check on the backend-only copy
+        working-directory: ${{ runner.temp }}/backend
+        env:
+          CI: "true"
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+          make check
+  # web:end
+
+  # A renamed setting, a Kamal schema error or an unpinned Slipway otherwise
+  # shows up only in the deploy, after the merge. Kamal comes from the
+  # lockfile of the pinned Slipway commit, as in the deploy.
+  deploy-config:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/.slipway/kamal/Gemfile
+      BUNDLE_PATH: ${{ github.workspace }}/.slipway/gems
+      BUNDLE_FROZEN: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every Slipway pin names one commit
+        id: slipway
+        run: |
+          mapfile -t shas < <(sed -nE 's#^[[:space:]]*uses:[[:space:]]*serhii12/slipway/\.github/workflows/[a-z-]+\.yml@([^[:space:]]+).*#\1#p' .github/workflows/*.yml | sort -u)
+          backup="$(sed -nE 's#^[[:space:]]*image:[[:space:]]*ghcr\.io/serhii12/slipway-backup:([^[:space:]]+).*#\1#p' config/deploy.yml)"
+          if [ "${#shas[@]}" -ne 1 ] || ! [[ "${shas[0]}" =~ ^[0-9a-f]{40}$ && "$backup" =~ ^${shas[0]}@sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The Slipway workflows and the backup image must pin one full commit SHA, and the image its digest too. Run scripts/pin-slipway.sh --write <tag or SHA>."
+            exit 1
+          fi
+          echo "sha=${shas[0]}" >>"$GITHUB_OUTPUT"
+      - name: Check out the Kamal lockfile of that Slipway commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: serhii12/slipway
+          ref: ${{ steps.slipway.outputs.sha }}
+          path: .slipway
+          sparse-checkout: kamal
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.4"
+          working-directory: .slipway/kamal
+      - name: Install Kamal from the lockfile
+        run: bundle install && bundle exec kamal version
+      - name: kamal config, with a placeholder for every secret
+        run: |
+          while read -r name; do
+            export "$name=ci-placeholder"
+          done < <(sed -nE 's/^([A-Z][A-Z0-9_]*)=.*/\1/p' .kamal/secrets)
+          bundle exec kamal config >/dev/null
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: deploy.yml env against the Config struct
+        run: scripts/deploy-config-check.sh
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan the history and the tree
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
+          "$RUNNER_TEMP/gitleaks" dir --redact --no-banner .
+
+  # The only required status check. Branch protection names this job, so new
+  # jobs join the gate by being added to needs.
+  ci-ok:
+    if: always()
+    needs:
+      - go
+      - web # web
+      - openapi
+      - e2e # web
+      - image
+      - metrics
+      - first-try
+      - backend-only # web
+      - deploy-config
+      - gitleaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            [ "$r" = success ] || { echo "a required job ended with: $r"; exit 1; }
+          done

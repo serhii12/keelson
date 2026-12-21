@@ -1,0 +1,35 @@
+# <module> <reason>. One line per direct dependency in go.mod, tools/antislop/go.mod and api/frontends/web/package.json. A new line needs an ADR.
+github.com/coreos/go-oidc/v3 OIDC discovery and JWT verification with a cached JWKS. The standard library has no JOSE support.
+github.com/jackc/pgx/v5 Postgres driver and pool. Gives typed Postgres errors, query tracer hooks and BeginFunc for tenant transactions.
+go.opentelemetry.io/otel Tracing API for the one wide-event span per request and job.
+go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp Sends spans to an OTLP/HTTP collector when OTEL_EXPORTER_OTLP_ENDPOINT is set.
+go.opentelemetry.io/otel/sdk Tracer provider, batch processor and sampler behind the API.
+go.opentelemetry.io/otel/trace Tracer and Span types that middleware and handlers use.
+golang.org/x/oauth2 OAuth code exchange with PKCE S256 for the BFF sign-in.
+golang.org/x/time Token-bucket limiter (rate.Limiter) for per-IP and per-account rate limits.
+github.com/oasdiff/oasdiff go tool only, not linked into the binary. oasdiff breaking compares api/openapi.json with main in CI and make check. ADR 0003.
+golang.org/x/vuln go tool only, not linked into the binary. govulncheck in make lint and CI. ADR 0011.
+golang.org/x/tools tools/antislop only. The go/analysis framework and analysistest for the anti-slop analyzers. Not in the app module.
+github.com/golangci/plugin-module-register tools/antislop only. Registers the analyzers as a golangci-lint module plugin. Not in the app module.
+@stylexjs/stylex Typed styles compiled to static CSS at build time. No runtime style injection.
+@tanstack/react-query Server-state cache. Route loaders prefetch into it.
+@tanstack/react-router Typed routes, loaders, intent preload and automatic code splitting.
+openapi-fetch Typed fetch client driven by the types generated from api/openapi.json.
+react UI library.
+react-dom Renders React in the browser.
+@babel/core Runs the React Compiler Babel plugin during the build.
+@playwright/test Browser end-to-end tests against the Go binary.
+@rolldown/plugin-babel Runs Babel plugins inside the Rolldown build of Vite+.
+@stylexjs/unplugin Compiles StyleX to static CSS during the build.
+@tanstack/router-cli Generates the route tree from the command line (tsr generate).
+@tanstack/router-plugin Generates the route tree and splits route code during dev and build.
+@types/node Type definitions for Node in the config files and e2e tests (tsconfig.node.json).
+@types/react Type definitions for React.
+@types/react-dom Type definitions for React DOM.
+@vitejs/plugin-react JSX transform and fast refresh in the dev server.
+babel-plugin-react-compiler The React Compiler. Does memoization so code does not use useMemo for speed.
+openapi-typescript Generates TypeScript types from api/openapi.json.
+react-doctor Finds React render, effect and hook defects (pnpm react-doctor, part of pnpm check).
+typescript Type check with tsc --noEmit (TypeScript 7 native compiler).
+vite Alias to the Vite core that Vite+ ships, so every plugin loads one Vite copy.
+vite-plus Dev server, build, oxlint, formatter and test runner in one tool.

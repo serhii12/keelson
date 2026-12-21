@@ -1,0 +1,23 @@
+# Config for bin/golangci-lint-antislop, the binary that .custom-gcl.yml
+# builds. It is a separate file because the stock golangci-lint refuses a
+# config that names a module plugin it was not built with.
+version: "2"
+
+run:
+  tests: true
+
+linters:
+  default: none
+  enable:
+    - antislop
+  settings:
+    custom:
+      antislop:
+        type: module
+        description: Go port of the dmmulroy/anti-slop rules
+        original-url: github.com/dmmulroy/anti-slop
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false

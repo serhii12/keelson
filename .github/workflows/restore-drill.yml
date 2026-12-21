@@ -1,0 +1,21 @@
+# Monthly proof that the newest nightly backup restores. The drill fails
+# when that dump is older than 26 hours.
+name: restore-drill
+
+on:
+  schedule:
+    - cron: "17 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    uses: serhii12/slipway/.github/workflows/restore-drill.yml@<full-sha>
+    with:
+      app: keelson
+      host: prod-1
+    permissions:
+      contents: read
+      id-token: write

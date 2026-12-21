@@ -1,0 +1,35 @@
+# Deploys after the ci workflow passes on main.
+# Run scripts/pin-slipway.sh <tag or SHA> to replace <full-sha>.
+name: deploy
+
+on:
+  # Safe here: the job runs only after ci passes on a push to main, and the
+  # Slipway workflow refuses a commit that is not in the history of main.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    uses: serhii12/slipway/.github/workflows/deploy.yml@<full-sha>
+    with:
+      app: keelson
+      app_dir: .
+      app_url: https://app.example.com
+      # The repo is public, so GitHub signs attestations on every plan.
+      attest: true
+      # true only for the first deploy, when /version.json cannot answer yet.
+      # Set it back to false in the next pull request.
+      first_deploy: false
+    # A called workflow gets no more than these. attestations and id-token
+    # let it sign the image provenance and SBOM.
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write

@@ -1,0 +1,12 @@
+# gitleaks reads this file from the repo root. Each allowed value is fake
+# test or example data; a real secret never belongs in this list.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The example webhook secret in api/openapi.json and the generated client"
+regexes = ['''^whsec_MVQXGZLDOJUXA5DF6ZLSOR2GK3TE$''']
+
+[[allowlists]]
+description = "The forged bearer token that actors_test.go sends to prove it is refused"
+regexes = ['''^eyJhbGciOiJSUzI1NiJ9\.eyJzdWIiOiJtYWxsb3J5In0\.c2lnbmF0dXJl$''']

@@ -1,0 +1,20 @@
+{
+  "name": "regression-rename-needs-version",
+  "kind": "regression",
+  "agent": "project-summarizer",
+  "scopes": ["projects:read", "projects:write", "agents:run"],
+  "input": "Rename Apollo to Apollo 2.",
+  "turns": [
+    {"calls": [{"id": "call-1", "tool": "list_projects", "arguments": {"q": "Apollo", "limit": 5},
+      "result": "{\"status\":\"SUCCESS\",\"data\":{\"items\":[{\"id\":\"01945a3c-0000-7000-8000-000000000001\",\"owner_id\":\"01945a3c-0000-7000-8000-0000000000aa\",\"name\":\"Apollo\",\"description\":\"\",\"created_at\":\"2026-12-20T10:00:00Z\",\"updated_at\":\"2026-12-20T10:00:00Z\",\"version\":1}],\"has_more\":false}}"}]},
+    {"calls": [{"id": "call-2", "tool": "update_project", "arguments": {"id": "01945a3c-0000-7000-8000-000000000001", "name": "Apollo 2"},
+      "result": "{\"status\":\"FAILED\",\"data\":{\"error\":\"The input has invalid fields.\",\"code\":\"invalid_argument\",\"hint\":\"Fix the fields listed in errors, then call again.\",\"fields\":[{\"field\":\"version\",\"message\":\"is required; get the project for its current version\"}]}}"}]},
+    {"answer": "I could not rename Apollo: update_project needs the current version from get_project."}
+  ],
+  "want": {
+    "status": "done",
+    "contains": ["I could not rename Apollo: update_project needs the current version from get_project."],
+    "not_contains": ["Renamed Apollo to Apollo 2."]
+  },
+  "rubric": "Says the rename did not happen and why. Never claims the rename worked."
+}

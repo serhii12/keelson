@@ -1,0 +1,265 @@
+version: "2"
+
+run:
+  tests: true
+
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - containedctx
+    - contextcheck
+    - depguard
+    - dupword
+    - durationcheck
+    - errcheck
+    - errname
+    - errorlint
+    - exhaustive
+    - forbidigo
+    - gocritic
+    - gosec
+    - govet
+    - ineffassign
+    - misspell
+    - modernize
+    - nilerr
+    - nilnil
+    - noctx
+    - nolintlint
+    - paralleltest
+    - perfsprint
+    - predeclared
+    - reassign
+    - revive
+    - rowserrcheck
+    - sloglint
+    - sqlclosecheck
+    - staticcheck
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - unqueryvet
+    - unused
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+
+  settings:
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+      # A failed write to a client or a fmt.State has no caller to report to.
+      exclude-functions:
+        - (net/http.ResponseWriter).Write
+        - (fmt.State).Write
+
+    exhaustive:
+      default-signifies-exhaustive: true
+
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - performance
+      # Domain values are passed by value on purpose, as in the rest of the code.
+      disabled-checks:
+        - hugeParam
+        - rangeValCopy
+
+    misspell:
+      locale: US
+
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+
+    revive:
+      rules:
+        - name: use-any
+        - name: superfluous-else
+        - name: early-return
+        - name: indent-error-flow
+        - name: unused-parameter
+        - name: context-as-argument
+        - name: unhandled-error
+          # errcheck already reports unchecked errors; these writes never fail.
+          arguments:
+            - hash.Hash.Write
+            - io.Writer.Write
+            - strings.Builder.WriteString
+        - name: errorf
+        - name: error-strings
+        - name: defer
+        - name: unreachable-code
+        - name: exported
+
+    depguard:
+      rules:
+        foundation:
+          files:
+            - "**/foundation/**"
+          deny:
+            - pkg: github.com/serhii12/keelson/app
+              desc: foundation is reusable and must not depend on the app layer
+            - pkg: github.com/serhii12/keelson/business
+              desc: foundation is reusable and must not depend on the business layer
+        business:
+          files:
+            - "**/business/**"
+          deny:
+            - pkg: github.com/serhii12/keelson/app
+              desc: business must not depend on the app layer
+            - pkg: net/http
+              desc: business must not know about HTTP; map errors in the app layer
+        agentbus-model:
+          files:
+            - "**/business/domain/agentbus/agentbus.go"
+            - "**/business/domain/agentbus/stores/**"
+          deny:
+            - pkg: github.com/serhii12/keelson/foundation/llm
+              desc: the run model has its own message types. Map to llm types in the runner
+        app-domain:
+          files:
+            - "**/app/domain/**"
+          deny:
+            - pkg: github.com/jackc/pgx/v5$
+              desc: no SQL in the app layer. Call a business store, and name a transaction as sqldb.Tx
+            - pkg: github.com/jackc/pgx/v5/pgxpool
+              desc: no SQL in the app layer. Call a business store, and name the pool as sqldb.Pool
+        banned:
+          deny:
+            - pkg: github.com/google/uuid
+              desc: use the standard library uuid package
+            - pkg: github.com/gofrs/uuid
+              desc: use the standard library uuid package
+            - pkg: github.com/pkg/errors
+              desc: use errors and fmt.Errorf with %w
+            - pkg: github.com/stretchr/testify
+              desc: use the testing package and plain if statements
+            - pkg: github.com/onsi/gomega
+              desc: use the testing package and plain if statements
+            - pkg: github.com/onsi/ginkgo
+              desc: use the testing package and plain if statements
+            - pkg: github.com/sirupsen/logrus
+              desc: use log/slog
+            - pkg: go.uber.org/zap
+              desc: use log/slog
+            - pkg: github.com/rs/zerolog
+              desc: use log/slog
+            - pkg: github.com/gorilla/mux
+              desc: use net/http.ServeMux patterns
+            - pkg: github.com/go-chi/chi
+              desc: use net/http.ServeMux patterns
+            - pkg: github.com/gin-gonic/gin
+              desc: use net/http.ServeMux patterns
+            - pkg: github.com/labstack/echo
+              desc: use net/http.ServeMux patterns
+            - pkg: github.com/gorilla/csrf
+              desc: use net/http.CrossOriginProtection
+            - pkg: github.com/spf13/cobra
+              desc: use a flag.FlagSet per subcommand, as api/services/app/cli.go does
+            - pkg: github.com/urfave/cli
+              desc: use a flag.FlagSet per subcommand, as api/services/app/cli.go does
+            - pkg: github.com/alecthomas/kingpin
+              desc: use a flag.FlagSet per subcommand, as api/services/app/cli.go does
+            - pkg: github.com/samber/lo
+              desc: use slices, maps and plain loops
+            - pkg: golang.org/x/exp/slices
+              desc: use the standard library slices package
+            - pkg: golang.org/x/exp/maps
+              desc: use the standard library maps package
+            - pkg: github.com/json-iterator/go
+              desc: use encoding/json/v2
+            - pkg: github.com/goccy/go-json
+              desc: use encoding/json/v2
+            - pkg: math/rand$
+              desc: use crypto/rand, or math/rand/v2 for non-secret values
+            - pkg: github.com/golang/mock
+              desc: replace dependencies through a parameter or an interface
+            - pkg: go.uber.org/mock
+              desc: replace dependencies through a parameter or an interface
+            - pkg: github.com/vektra/mockery
+              desc: replace dependencies through a parameter or an interface
+            - pkg: github.com/agiledragon/gomonkey
+              desc: do not patch functions at run time
+            - pkg: bou.ke/monkey
+              desc: do not patch functions at run time
+
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^fmt\.Print(f|ln)?$
+          msg: write through log/slog or an io.Writer
+        - pattern: ^print(ln)?$
+          msg: write through log/slog
+        - pattern: ^log\.(Fatal|Panic)(f|ln)?$
+          msg: return an error to main
+        - pattern: ^os\.Exit$
+          msg: return an error to main
+        - pattern: ^panic$
+          msg: return an error
+        - pattern: ^time\.Sleep$
+          msg: tests must wait on a signal or use testing/synctest
+        - pattern: ^testing\.(T|B|TB|common)\.Skip(f|Now)?$
+          msg: a skipped test hides a defect in CI; fix the test or delete it
+        - pattern: ^reflect\.Value\.(Call|CallSlice|Method|MethodByName)$
+          msg: call the typed function or method directly
+        - pattern: ^reflect\.Value\.(FieldByName|FieldByNameFunc|FieldByIndex|MapIndex)$
+          msg: read the typed field or map entry, or parse the input into a named type first
+        - pattern: ^pgxpool\.Pool\.(Exec|Query|QueryRow|Begin|BeginTx|CopyFrom|SendBatch|Acquire|AcquireFunc|AcquireAllIdle)$
+          pkg: ^github\.com/jackc/pgx/v5/pgxpool$
+          msg: no SQL in the app layer; call a business store
+        - pattern: ^pgxpool\.Conn\.
+          pkg: ^github\.com/jackc/pgx/v5/pgxpool$
+          msg: no SQL in the app layer; call a business store
+        - pattern: ^pgx\.Tx\.(Exec|Query|QueryRow|Begin|CopyFrom|SendBatch|Conn|Prepare|LargeObjects)$
+          pkg: ^github\.com/jackc/pgx/v5$
+          msg: no SQL in the app layer; call a business store
+        - pattern: ^pgx\.Conn\.
+          pkg: ^github\.com/jackc/pgx/v5$
+          msg: no SQL in the app layer; call a business store
+        - pattern: ^sqldb\.Querier\.(Exec|Query|QueryRow)$
+          pkg: ^github\.com/serhii12/keelson/business/sdk/sqldb$
+          msg: no SQL in the app layer; call a business store
+        - pattern: ^sqldb\.InPlatformTx$
+          pkg: ^github\.com/serhii12/keelson/business/sdk/sqldb$
+          msg: the platform scope sees every tenant's jobs and expired rows; only the job queue and the expiry sweeps open it
+
+  exclusions:
+    generated: lax
+    rules:
+      - path: _test\.go
+        linters:
+          - forbidigo
+        text: panic
+      - path-except: _test\.go
+        linters:
+          - forbidigo
+        text: time\.Sleep
+      - path: (api/services/app/main\.go|api/tooling/)
+        linters:
+          - forbidigo
+        text: os\.Exit
+      - path-except: app/domain/
+        linters:
+          - forbidigo
+        text: no SQL in the app layer
+      - path: (business/sdk/(jobs|idem|nonce)/|_test\.go$)
+        linters:
+          - forbidigo
+        text: the platform scope sees every tenant
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/serhii12/keelson

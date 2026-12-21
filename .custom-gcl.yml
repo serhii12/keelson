@@ -1,0 +1,10 @@
+# Builds bin/golangci-lint-antislop: golangci-lint with the antislop module
+# plugin. Run it with .golangci.antislop.yml. CI does not need it: CI runs the
+# same analyzers through tools/antislop/cmd/antislop.
+version: v2.16.0
+name: golangci-lint-antislop
+destination: ./bin
+plugins:
+  - module: github.com/serhii12/keelson/tools/antislop
+    import: github.com/serhii12/keelson/tools/antislop/plugin
+    path: ./tools/antislop
