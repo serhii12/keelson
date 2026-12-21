@@ -23,6 +23,7 @@ Commands, CI and stack changes. AGENTS.md links here.
 
 - After each change, run the tests of the package that you changed, for example `go test ./business/domain/agentbus/...`.
 - Run `make check` once before you report that a task is done.
+- `make setup` turns on `.githooks/pre-push`, which runs `make check` before each push. It leaves a `core.hooksPath` that you set yourself.
 - If `make check` fails, report the failure. Do not report success.
 - Run `make map` first when you need to find where a behavior lives.
 
