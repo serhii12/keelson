@@ -129,6 +129,13 @@ if $frontend; then
   pnpm --dir "$WEB" build
 fi
 
+# The pre-push hook runs make check, as CI does. A hooks path that you set
+# yourself stays.
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && [ -z "$(git config --get core.hooksPath || true)" ]; then
+  step "Turning on the pre-push hook in .githooks"
+  git config core.hooksPath .githooks
+fi
+
 step "Building bin/app"
 go build -o bin/app ./api/services/app
 
