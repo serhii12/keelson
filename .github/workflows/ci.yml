@@ -28,6 +28,16 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
+      # One cache per job: setup-go keeps one cache per go.sum, saved by the
+      # job that ends first, so go-test lost its -race build to go-vet.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ github.job }}-${{ runner.os }}-${{ hashFiles('go.sum', '**/*.go') }}
+          restore-keys: go-${{ github.job }}-${{ runner.os }}-
       - run: go mod verify
       - run: go mod tidy -diff
       - run: go vet ./...
@@ -46,6 +56,16 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
+      # One cache per job: setup-go keeps one cache per go.sum, saved by the
+      # job that ends first, so go-test lost its -race build to go-vet.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ github.job }}-${{ runner.os }}-${{ hashFiles('go.sum', '**/*.go') }}
+          restore-keys: go-${{ github.job }}-${{ runner.os }}-
       - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.16.0
@@ -62,6 +82,16 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
+      # One cache per job: setup-go keeps one cache per go.sum, saved by the
+      # job that ends first, so go-test lost its -race build to go-vet.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ github.job }}-${{ runner.os }}-${{ hashFiles('go.sum', '**/*.go') }}
+          restore-keys: go-${{ github.job }}-${{ runner.os }}-
       - run: |
           go -C tools/antislop test ./...
           go -C tools/antislop build -o "$PWD/bin/antislop" ./cmd/antislop
@@ -88,6 +118,16 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
+      # One cache per job: setup-go keeps one cache per go.sum, saved by the
+      # job that ends first, so go-test lost its -race build to go-vet.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ github.job }}-${{ runner.os }}-${{ hashFiles('go.sum', '**/*.go') }}
+          restore-keys: go-${{ github.job }}-${{ runner.os }}-
       # -count=1: the database tests depend on Postgres, which the test
       # cache restored by setup-go cannot see.
       - id: test
