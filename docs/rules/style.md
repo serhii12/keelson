@@ -37,4 +37,4 @@ The analyzers allow `any` in a signature that an imported package sets, for exam
 
 Give one rule or a comma-separated list of rules, and then a reason. A directive without a reason is a finding.
 
-Enforcers: `make lint` and the CI `go` job run `bin/antislop ./...` and fail on a finding. forbidigo bans `reflect.Value.Call`, `Method`, `MethodByName`, `FieldByName`, `FieldByIndex` and `MapIndex`.
+Enforcers: `make lint` and the CI `antislop` job run `bin/antislop ./...` and fail on a finding. forbidigo bans `reflect.Value.Call`, `Method`, `MethodByName`, `FieldByName`, `FieldByIndex` and `MapIndex`.
