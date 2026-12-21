@@ -135,8 +135,9 @@ jobs:
             --fail-on ERR --allow-external-refs=false --format githubactions
 
   # web:start
+  # e2e builds the web app itself, so it starts with the other jobs instead
+  # of waiting for the web job's artifact.
   e2e:
-    needs: web
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
@@ -168,10 +169,8 @@ jobs:
           node-version-file: api/frontends/web/package.json
           cache: pnpm
           cache-dependency-path: api/frontends/web/pnpm-lock.yaml
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: web-dist
-          path: api/frontends/web/dist/
+      - run: pnpm --dir api/frontends/web install --frozen-lockfile
+      - run: pnpm --dir api/frontends/web build
       - name: Create the database and its roles from the URLs
         env:
           PGHOST: localhost
@@ -191,7 +190,6 @@ jobs:
             sleep 1
           done
           cat app.log; exit 1
-      - run: pnpm --dir api/frontends/web install --frozen-lockfile
       - run: pnpm --dir api/frontends/web exec playwright install --with-deps chromium
       - run: pnpm --dir api/frontends/web e2e
       - if: failure()
