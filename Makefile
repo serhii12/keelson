@@ -71,13 +71,15 @@ secrets: ## grep the tree for known secret key prefixes
 check: deps secrets ## the CI steps that run on this machine; docs/rules/workflow.md lists the rest
 	go mod verify
 	go mod tidy -diff
-	go vet ./...
-	golangci-lint run
-	go -C tools/antislop test ./...
-	$(MAKE) --no-print-directory antislop
-	go tool govulncheck ./...
-	CI=true go test -race -shuffle=on -count=1 ./...
-	$(if $(wildcard $(WEB)/package.json),$(MAKE) --no-print-directory web-check)
+	@# The steps below do not depend on each other, so they run at the same
+	@# time. parallel.sh prints each output whole and fails if any step fails.
+	scripts/parallel.sh \
+	  'go vet ./...' \
+	  'golangci-lint run' \
+	  'go -C tools/antislop test ./... && $(MAKE) --no-print-directory antislop' \
+	  'go tool govulncheck ./...' \
+	  'CI=true go test -race -shuffle=on -count=1 ./...' \
+	  $(if $(wildcard $(WEB)/package.json),'$(MAKE) --no-print-directory web-check')
 	scripts/ci-local.sh
 
 # web:start

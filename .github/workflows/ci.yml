@@ -2,6 +2,8 @@ name: ci
 
 on:
   pull_request:
+  # The merge queue runs the whole suite before a change reaches main.
+  merge_group:
   push:
     branches: [main]
 
@@ -45,6 +47,8 @@ jobs:
       # Text mode is the gate: govulncheck exits 0 with -json even when it finds a vulnerability.
       - run: go tool govulncheck ./...
       - run: scripts/secret-scan.sh
+      # The test selection must reach every package that a change can affect.
+      - run: scripts/affected-go-packages.sh --self-test
 
   golangci-lint:
     runs-on: ubuntu-24.04
@@ -115,6 +119,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -130,12 +135,30 @@ jobs:
           restore-keys: go-${{ github.job }}-${{ runner.os }}-
       # -count=1: the database tests depend on Postgres, which the test
       # cache restored by setup-go cannot see.
+      # On a pull request, only the packages that the change can affect,
+      # when CI_SELECT_TESTS is true. Turn it on only with a merge queue:
+      # merge_group and push to main always run the whole suite, and a
+      # change reaches main only after the whole suite passes.
+      - id: select
+        env:
+          SELECT: ${{ github.event_name == 'pull_request' && vars.CI_SELECT_TESTS == 'true' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$SELECT" = true ]; then
+            pkgs="$(scripts/affected-go-packages.sh "$BASE_SHA" | tr '\n' ' ')"
+          else
+            pkgs="./..."
+          fi
+          echo "Testing: $pkgs"
+          echo "pkgs=$pkgs" >> "$GITHUB_OUTPUT"
       - id: test
         env:
           CI: "true"
+          PKGS: ${{ steps.select.outputs.pkgs }}
         run: |
           start=$(date +%s%3N)
-          go test -race -shuffle=on -count=1 ./...
+          # shellcheck disable=SC2086 # PKGS is a list of package paths
+          go test -race -shuffle=on -count=1 $PKGS
           echo "ms=$(( $(date +%s%3N) - start ))" >> "$GITHUB_OUTPUT"
 
   # web:start
@@ -209,8 +232,9 @@ jobs:
             --fail-on ERR --allow-external-refs=false --format githubactions
 
   # web:start
+  # e2e builds the web app itself, so it starts with the other jobs instead
+  # of waiting for the web job's artifact.
   e2e:
-    needs: web
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
@@ -242,10 +266,8 @@ jobs:
           node-version-file: api/frontends/web/package.json
           cache: pnpm
           cache-dependency-path: api/frontends/web/pnpm-lock.yaml
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: web-dist
-          path: api/frontends/web/dist/
+      - run: pnpm --dir api/frontends/web install --frozen-lockfile
+      - run: pnpm --dir api/frontends/web build
       - name: Create the database and its roles from the URLs
         env:
           PGHOST: localhost
@@ -265,7 +287,6 @@ jobs:
             sleep 1
           done
           cat app.log; exit 1
-      - run: pnpm --dir api/frontends/web install --frozen-lockfile
       - run: pnpm --dir api/frontends/web exec playwright install --with-deps chromium
       - run: pnpm --dir api/frontends/web e2e
       - if: failure()
