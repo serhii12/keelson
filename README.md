@@ -2,8 +2,7 @@
 
 Keelson builds it. Slipway ships it.
 
-[![ci](https://github.com/<owner>/keelson/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/<owner>/keelson/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/<owner>/keelson/badge)](https://scorecard.dev/viewer/?uri=github.com/<owner>/keelson)
+[![ci](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 
 This repo is the starting point for a multi-tenant web app. It has a Go API with Postgres, an MCP server for agents, and an optional React app in the same binary. Kamal deploys it with Slipway to one server, where it shares that server's Postgres with other apps.
 
