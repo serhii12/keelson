@@ -1,5 +1,6 @@
 # Deploys after the ci workflow passes on main.
-# Run scripts/pin-slipway.sh <tag or SHA> to replace <full-sha>.
+# Run scripts/pin-slipway.sh --repo <owner>/slipway --write <tag or SHA> to replace
+# <owner> and <full-sha>.
 name: deploy
 
 on:

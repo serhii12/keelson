@@ -50,7 +50,7 @@ fi
 rules=(
   '.*' "s#\\Q$old_module\\E#$new_module#g"
   '^config/deploy\.yml$' "s#^image: \\Q$old_owner\\E/$old_name\$#image: $image_owner/$name#; s#^(  username: )\\Q$old_owner\\E\$#\${1}$owner#; s#\\b$old_name\\b#$name#g"
-  '.*' "s#ghcr\\.io/\\Q$old_owner\\E/$old_name\\b#ghcr.io/$image_owner/$name#g; s#\\Q$old_owner\\E(\\@<owner id>)?/$old_name\\b#$owner\${1}/$name#g; s#(repo:)\\Q$old_owner\\E\\@#\${1}$owner\\@#g; s#https://github\\.com/\\Q$old_owner\\E\\b(?!/)#https://github.com/$owner#g"
+  '.*' "s#ghcr\\.io/\\Q$old_owner\\E/$old_name\\b#ghcr.io/$image_owner/$name#g; s#\\Q$old_owner\\E(\\@<owner id>)?/$old_name\\b#$owner\${1}/$name#g; s#(repo:)\\Q$old_owner\\E\\@#\${1}$owner\\@#g; s#https://github\\.com/\\Q$old_owner\\E(?!/)#https://github.com/$owner#g"
   '^\.github/workflows/(deploy|rollback|restore-drill)\.yml$' "s#^(      app: )$old_name\$#\${1}$name#"
   '^\.github/CODEOWNERS$' "s#^(\\*\\s+)\\@\\S+#\${1}\\@$owner#"
   '^Makefile$' "s#^IMAGE \\?= $old_name:dev\$#IMAGE ?= $name:dev#"
