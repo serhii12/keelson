@@ -78,8 +78,10 @@ check: deps secrets ## the CI steps that run on this machine; docs/rules/workflo
 	  'golangci-lint run' \
 	  'go -C tools/antislop test ./... && $(MAKE) --no-print-directory antislop' \
 	  'go tool govulncheck ./...' \
-	  'CI=true go test -race -shuffle=on -count=1 ./...' \
-	  $(if $(wildcard $(WEB)/package.json),'$(MAKE) --no-print-directory web-check')
+	  'CI=true go test -race -shuffle=on -count=1 ./...'
+	@# Not in the parallel steps: the web build empties web/dist while the Go
+	@# compiles embed it, so they would fail at random.
+	$(if $(wildcard $(WEB)/package.json),$(MAKE) --no-print-directory web-check)
 	scripts/ci-local.sh
 
 # web:start

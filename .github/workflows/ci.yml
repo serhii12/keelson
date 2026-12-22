@@ -185,6 +185,7 @@ jobs:
       - run: pnpm --dir api/frontends/web exec vp test run
       - run: pnpm --dir api/frontends/web react-doctor
       - id: build
+        name: Build the web app
         run: |
           start=$(date +%s%3N)
           pnpm --dir api/frontends/web build
@@ -550,14 +551,16 @@ jobs:
             echo "$bad"
             exit 1
           fi
-      # Each stage of each job has a time limit. Over the limit fails the gate,
-      # so a slow stage is fixed instead of slowly getting worse.
-      - name: Stage time limits
+      # Report only: a stage over its limit, or a failed API call, prints a
+      # warning. Runner speed and queue time must not fail the required gate.
+      - name: Stage times
         if: ${{ !cancelled() }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '{jobs: .jobs}' | jq -s '{jobs: (map(.jobs) | add)}' > "$RUNNER_TEMP/jobs.json"
-          scripts/ci-stage-limits.sh "$RUNNER_TEMP/jobs.json" | column -t -s $'\t'
+          {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
+              --jq '{jobs: .jobs}' | jq -s '{jobs: (map(.jobs) | add)}' > "$RUNNER_TEMP/jobs.json" &&
+              scripts/ci-stage-limits.sh "$RUNNER_TEMP/jobs.json" | column -t -s $'\t'
+          } || echo "::warning::could not read the stage times of this run"
