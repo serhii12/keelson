@@ -11,6 +11,9 @@
 #
 # A file without .go in a folder without Go files counts for the nearest
 # parent folder with Go files, because that package may embed it.
+#
+# A selection always holds api/services/app/tests: its nolint guard reads every
+# Go file in the repo, which the import graph does not show.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -37,15 +40,16 @@ select_for() {
 
   # Every package, test variants included, with all that it imports.
   go list -test -deps=false -f '{{.ImportPath}} {{join .Deps " "}}' ./... |
-    awk -v want="$(printf '%s\n' "${changed[@]}" | sort -u | tr '\n' ' ')" '
+    awk -v guard="$module/api/services/app/tests" -v want="$(printf '%s\n' "${changed[@]}" | sort -u | tr '\n' ' ')" '
       BEGIN { n = split(want, w, " "); for (i = 1; i <= n; i++) if (w[i] != "") c[w[i]] = 1 }
       {
         pkg = $1
         sub(/ \[.*$/, "", pkg); sub(/\.test$/, "", pkg); sub(/_test$/, "", pkg)
         hit = (pkg in c)
         for (i = 2; i <= NF && !hit; i++) if ($i in c) hit = 1
-        if (hit) print pkg
-      }' | sort -u
+        if (hit) { print pkg; any = 1 }
+      }
+      END { if (any) print guard }' | sort -u
 }
 
 self_test() {
@@ -64,6 +68,8 @@ self_test() {
   # A migration is embedded by its package, so its tests and users run.
   expect "embedded SQL reaches its package" "$(git ls-files 'business/sdk/migrate/sql/*.sql' | head -1)" "$module/business/sdk/migrate"
   expect "embedded SQL reaches the app tests" "$(git ls-files 'business/sdk/migrate/sql/*.sql' | head -1)" "$module/api/services/app/tests"
+  # The nolint guard reads every Go file, also where no app test imports it.
+  expect "every Go change reaches the nolint guard" api/tooling/fakeidp/main.go "$module/api/services/app/tests"
   # Files outside every package run the whole suite.
   expect "docs run all" docs/testing.md "./..."
   expect "go.mod runs all" go.mod "./..."
@@ -76,7 +82,7 @@ case "${1:-}" in
   "" | -*) echo "usage: affected-go-packages.sh BASE_REF | --files | --self-test" >&2; exit 2 ;;
   *)
     base="$1"
-    files="$(git diff --name-only "$base...HEAD")" || all
+    files="$(git diff --name-only --no-renames "$base...HEAD")" || all
     out="$(printf '%s\n' "$files" | select_for)" || all
     [ -n "$out" ] || all
     echo "$out"
