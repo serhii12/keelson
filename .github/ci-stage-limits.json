@@ -1,5 +1,5 @@
 {
-  "_why": "Seconds per stage in one CI job. ci-ok fails when a job goes over. Medians on 2026-12-21 were about half of each limit. Lower a limit when the stage gets faster; never raise one to pass a run.",
+  "_why": "Seconds per stage in one CI job. ci-ok prints a warning when a job goes over; it does not fail. These are first guesses from 8 runs on 2026-12-21. Set them from 20 or more real runs before they block a merge.",
   "queue": 60,
   "setup": 120,
   "lint": 120,
