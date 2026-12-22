@@ -4,6 +4,9 @@ services:
   db:
     image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
     restart: unless-stopped
+    # Each test opens its own pools, so a machine with many cores needs more
+    # than the default 100 connections.
+    command: ["postgres", "-c", "max_connections=1000"]
     # The superuser that TEST_DATABASE_URL uses. scripts/setup.sh creates the
     # app database and its roles from DATABASE_URL and MIGRATE_DATABASE_URL.
     environment:
