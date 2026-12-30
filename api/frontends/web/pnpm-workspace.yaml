@@ -21,7 +21,7 @@ catalog:
   react-dom: 19.3.1
   typescript: 7.1.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-  vite-plus: 1.11.1
+  vite-plus: 1.12.0
 
 # pnpm 11+ has these on by default. They stay written so nobody turns them off by accident.
 minimumReleaseAge: 1440
